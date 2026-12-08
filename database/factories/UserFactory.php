@@ -24,12 +24,18 @@ class UserFactory extends Factory
      */
     public function definition(): array
     {
+        $rawUsername = strtolower(preg_replace('/[^a-zA-Z0-9_]/', '_', fake()->unique()->userName()));
+        $username = substr(trim($rawUsername, '_') ?: 'user_'.Str::lower(Str::random(6)), 0, 24)
+            .'_'.fake()->unique()->numberBetween(10, 9999);
+
         return [
             'name' => fake()->name(),
+            'username' => substr($username, 0, 30),
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
+            'last_seen_at' => now(),
         ];
     }
 
