@@ -47,19 +47,27 @@
                     <i class="bi bi-chat-dots"></i>
                     <span>Messages</span>
                 </a>
+                <a href="{{ route('profile.show', $authUser) }}" class="framely-nav-link {{ request()->routeIs('profile.*') ? 'active' : '' }}">
+                    <i class="bi bi-person-circle"></i>
+                    <span>Profile</span>
+                </a>
             </nav>
         </div>
 
         <div class="border-top pt-3">
-            <div class="d-flex align-items-center gap-2 px-2 mb-3">
-                <span class="framely-avatar-fallback" style="width: 36px; height: 36px; font-size: 0.85rem;">
-                    {{ strtoupper(substr($authUser->name, 0, 1)) }}
-                </span>
+            <a href="{{ route('profile.show', $authUser) }}" class="d-flex align-items-center gap-2 px-2 mb-3 text-decoration-none text-dark">
+                @if($authUser->profile?->avatar_path)
+                    <img src="{{ asset('storage/' . $authUser->profile->avatar_path) }}" alt="{{ $authUser->name }}" class="rounded-circle object-fit-cover border" style="width: 36px; height: 36px;">
+                @else
+                    <span class="framely-avatar-fallback" style="width: 36px; height: 36px; font-size: 0.85rem;">
+                        {{ strtoupper(substr($authUser->name, 0, 1)) }}
+                    </span>
+                @endif
                 <div class="overflow-hidden">
                     <div class="fw-semibold text-truncate small">{{ $authUser->name }}</div>
                     <div class="text-muted text-truncate" style="font-size: 0.78rem;">&#64;{{ $authUser->username }}</div>
                 </div>
-            </div>
+            </a>
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
                 <button type="submit" class="btn btn-outline-secondary btn-sm w-100 d-flex align-items-center justify-content-center gap-2">
@@ -110,6 +118,7 @@
             <a href="{{ route('home') }}#explore-upcoming" class="text-muted fs-5"><i class="bi bi-compass"></i></a>
             <a href="{{ route('home') }}#notifications-upcoming" class="text-muted fs-5"><i class="bi bi-bell"></i></a>
             <a href="{{ route('home') }}#messages-upcoming" class="text-muted fs-5"><i class="bi bi-chat-dots"></i></a>
+            <a href="{{ route('profile.show', $authUser) }}" class="text-dark fs-5"><i class="bi bi-person-circle"></i></a>
         </div>
     </nav>
 @else

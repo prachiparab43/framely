@@ -5,13 +5,18 @@
 @section('content')
 <div class="framely-card p-4 mb-4">
     <div class="d-flex align-items-center gap-3 mb-3">
-        <span class="framely-avatar-fallback" style="width: 52px; height: 52px; font-size: 1.2rem;">
-            {{ strtoupper(substr($user->name, 0, 1)) }}
-        </span>
-        <div>
+        @if($user->profile?->avatar_path)
+            <img src="{{ asset('storage/' . $user->profile->avatar_path) }}" alt="{{ $user->name }}" class="rounded-circle object-fit-cover border" style="width: 52px; height: 52px;">
+        @else
+            <span class="framely-avatar-fallback" style="width: 52px; height: 52px; font-size: 1.2rem;">
+                {{ strtoupper(substr($user->name, 0, 1)) }}
+            </span>
+        @endif
+        <div class="flex-grow-1">
             <h1 class="h5 fw-bold mb-0">Welcome to Framely, {{ $user->name }}</h1>
             <div class="text-muted small">&#64;{{ $user->username }} &middot; Verified Account</div>
         </div>
+        <a href="{{ route('profile.show', $user) }}" class="btn btn-outline-primary btn-sm">View Profile</a>
     </div>
 
     <p class="text-muted small mb-0">

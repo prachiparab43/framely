@@ -14,6 +14,8 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
+use Illuminate\Support\Facades\Storage;
+
 #[Fillable(['name', 'username', 'email', 'password', 'last_seen_at'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements MustVerifyEmail
@@ -130,5 +132,35 @@ class User extends Authenticatable implements MustVerifyEmail
     public function reportsReceived(): MorphMany
     {
         return $this->morphMany(Report::class, 'reportable');
+    }
+
+    public function avatarUrl(): ?string
+    {
+        $path = $this->profile?->avatar_path;
+
+        return $path ? Storage::disk('public')->url($path) : null;
+    }
+
+    public function isFollowing(User $other): bool
+    {
+        return $this->following()->where('following_id', $other->id)->exists();
+    }
+
+    public function hasPendingFollowRequestTo(User $other): bool
+    {
+        return $this->sentFollowRequests()
+            ->where('target_id', $other->id)
+            ->where('status', 'pending')
+            ->exists();
+    }
+
+    public function hasBlocked(User $other): bool
+    {
+        return $this->blockedUsers()->where('blocked_id', $other->id)->exists();
+    }
+
+    public function isBlockedBy(User $other): bool
+    {
+        return $this->blockedByUsers()->where('blocker_id', $other->id)->exists();
     }
 }
