@@ -106,11 +106,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/messages/{conversation}/poll', [MessageController::class, 'poll'])->name('messages.poll');
 
     Route::get('/settings', [SettingsController::class, 'index'])->name('settings.index');
-    Route::put('/settings/password', [SettingsController::class, 'updatePassword'])->name('settings.password');
-    Route::put('/settings/privacy', [SettingsController::class, 'updatePrivacy'])->name('settings.privacy');
-    Route::delete('/settings/account', [SettingsController::class, 'destroyAccount'])->name('settings.account.destroy');
+    Route::put('/settings/password', [SettingsController::class, 'updatePassword'])->middleware('throttle:10,1')->name('settings.password');
+    Route::put('/settings/privacy', [SettingsController::class, 'updatePrivacy'])->middleware('throttle:20,1')->name('settings.privacy');
+    Route::get('/settings/export-data', [SettingsController::class, 'exportData'])->middleware('throttle:5,1')->name('settings.export');
+    Route::delete('/settings/account', [SettingsController::class, 'destroyAccount'])->middleware('throttle:5,1')->name('settings.account.destroy');
 
-    Route::post('/blocks/{user:username}', [BlockController::class, 'store'])->name('blocks.store');
-    Route::delete('/blocks/{user:username}', [BlockController::class, 'destroy'])->name('blocks.destroy');
+    Route::post('/blocks/{user:username}', [BlockController::class, 'store'])->middleware('throttle:20,1')->name('blocks.store');
+    Route::delete('/blocks/{user:username}', [BlockController::class, 'destroy'])->middleware('throttle:20,1')->name('blocks.destroy');
     Route::post('/reports', [ReportController::class, 'store'])->middleware('throttle:15,1')->name('reports.store');
 });

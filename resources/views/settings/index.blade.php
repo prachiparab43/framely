@@ -5,11 +5,16 @@
 @section('content')
 <div class="row justify-content-center">
     <div class="col-lg-9 d-flex flex-column gap-4">
-        <div class="d-flex justify-content-between align-items-center">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
             <h1 class="h4 fw-bold mb-0">Account Settings</h1>
-            <a href="{{ route('profile.edit') }}" class="btn btn-outline-primary btn-sm">
-                <i class="bi bi-person-gear me-1"></i>Edit Profile
-            </a>
+            <div class="d-flex gap-2">
+                <a href="{{ route('settings.export') }}" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-download me-1"></i>Download My Data
+                </a>
+                <a href="{{ route('profile.edit') }}" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-person-gear me-1"></i>Edit Profile
+                </a>
+            </div>
         </div>
 
         {{-- Privacy Settings --}}

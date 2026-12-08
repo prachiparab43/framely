@@ -161,20 +161,4 @@
         </div>
     </div>
 </div>
-
-<script>
-document.getElementById('avatar')?.addEventListener('change', function (event) {
-    const file = event.target.files?.[0];
-    if (!file) return;
-    const preview = document.getElementById('avatarPreviewImg');
-    const fallback = document.getElementById('avatarPreviewFallback');
-    if (preview) {
-        preview.src = URL.createObjectURL(file);
-        preview.classList.remove('d-none');
-    }
-    if (fallback) {
-        fallback.classList.add('d-none');
-    }
-});
-</script>
 @endsection

@@ -37,7 +37,7 @@
                         </a>
                     </li>
                     <li>
-                        <form method="POST" action="{{ route('posts.destroy', $post) }}" onsubmit="return confirm('Delete this post permanently?');">
+                        <form method="POST" action="{{ route('posts.destroy', $post) }}" data-confirm="Delete this post permanently?">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="dropdown-item text-danger">

@@ -159,6 +159,12 @@ document.addEventListener('click', async (event) => {
 });
 
 document.addEventListener('submit', async (event) => {
+    const confirmForm = event.target.closest('form[data-confirm]');
+    if (confirmForm && !window.confirm(confirmForm.dataset.confirm || 'Are you sure?')) {
+        event.preventDefault();
+        return;
+    }
+
     const commentForm = event.target.closest('.js-comment-form');
     if (!commentForm) return;
 

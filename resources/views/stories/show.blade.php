@@ -93,7 +93,7 @@
 
                         @if($isOwner)
                             <div class="mt-2 pb-2">
-                                <form method="POST" action="{{ route('stories.destroy', $story) }}" onsubmit="return confirm('Delete this story?');">
+                                <form method="POST" action="{{ route('stories.destroy', $story) }}" data-confirm="Delete this story?">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-sm btn-outline-danger">

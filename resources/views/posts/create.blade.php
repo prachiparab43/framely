@@ -95,32 +95,4 @@
         </div>
     </div>
 </div>
-
-<script>
-document.getElementById('media')?.addEventListener('change', function (event) {
-    const grid = document.getElementById('mediaPreviewGrid');
-    if (!grid) return;
-    grid.innerHTML = '';
-
-    const files = Array.from(event.target.files || []);
-    if (files.length === 0) {
-        grid.classList.add('d-none');
-        return;
-    }
-
-    grid.classList.remove('d-none');
-    files.slice(0, 10).forEach((file) => {
-        const col = document.createElement('div');
-        col.className = 'col-4 col-md-3';
-        const url = URL.createObjectURL(file);
-
-        if (file.type.startsWith('video/')) {
-            col.innerHTML = `<div class="ratio ratio-1x1 bg-dark rounded overflow-hidden"><video src="${url}" class="w-100 h-100 object-fit-cover" muted></video></div>`;
-        } else {
-            col.innerHTML = `<div class="ratio ratio-1x1 bg-light rounded overflow-hidden border"><img src="${url}" class="w-100 h-100 object-fit-cover" alt="Preview"></div>`;
-        }
-        grid.appendChild(col);
-    });
-});
-</script>
 @endsection

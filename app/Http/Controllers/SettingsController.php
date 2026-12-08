@@ -10,7 +10,10 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class SettingsController extends Controller
 {
@@ -46,6 +49,10 @@ class SettingsController extends Controller
 
     public function updatePrivacy(Request $request): RedirectResponse
     {
+        $request->validate([
+            'is_private' => ['nullable', 'boolean'],
+        ]);
+
         $user = $request->user();
         $profile = $user->profile()->firstOrCreate(['user_id' => $user->id]);
 
@@ -54,6 +61,50 @@ class SettingsController extends Controller
         ]);
 
         return back()->with('status', 'Privacy settings updated.');
+    }
+
+    public function exportData(Request $request): BinaryFileResponse
+    {
+        $user = $request->user()->load([
+            'profile',
+            'posts.media',
+            'posts.hashtags',
+            'comments',
+        ]);
+
+        $payload = [
+            'exported_at' => now()->toIso8601String(),
+            'account' => [
+                'name' => $user->name,
+                'username' => $user->username,
+                'email' => $user->email,
+                'created_at' => $user->created_at?->toIso8601String(),
+            ],
+            'profile' => [
+                'bio' => $user->profile?->bio,
+                'website' => $user->profile?->website,
+                'is_private' => (bool) ($user->profile?->is_private ?? false),
+                'followers_count' => (int) ($user->profile?->followers_count ?? 0),
+                'following_count' => (int) ($user->profile?->following_count ?? 0),
+            ],
+            'posts' => $user->posts->map(fn ($post) => [
+                'id' => $post->id,
+                'caption' => $post->caption,
+                'location' => $post->location,
+                'created_at' => $post->created_at?->toIso8601String(),
+                'hashtags' => $post->hashtags->pluck('name')->all(),
+            ])->all(),
+        ];
+
+        $privateDisk = Storage::disk('local');
+        $relativePath = 'exports/'.$user->id.'_'.Str::uuid().'.json';
+        $privateDisk->put($relativePath, json_encode($payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+
+        return response()
+            ->download($privateDisk->path($relativePath), 'framely-data-export.json', [
+                'Content-Type' => 'application/json',
+            ])
+            ->deleteFileAfterSend(true);
     }
 
     public function destroyAccount(DeleteAccountRequest $request): RedirectResponse

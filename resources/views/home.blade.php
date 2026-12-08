@@ -69,36 +69,6 @@
         </button>
     </div>
 @endif
-
-<script>
-document.getElementById('load-more-posts-btn')?.addEventListener('click', async function () {
-    const btn = this;
-    const nextPage = btn.dataset.nextPage;
-    const baseUrl = btn.dataset.feedUrl;
-    if (!nextPage || !window.framelyFetch) return;
-
-    btn.disabled = true;
-    btn.textContent = 'Loading...';
-
-    try {
-        const data = await window.framelyFetch(`${baseUrl}?page=${encodeURIComponent(nextPage)}`);
-        const container = document.getElementById('feed-posts-container');
-        if (container && data.html) {
-            container.insertAdjacentHTML('beforeend', data.html);
-        }
-        if (data.has_more && data.next_page) {
-            btn.dataset.nextPage = data.next_page;
-            btn.disabled = false;
-            btn.textContent = 'Load More Posts';
-        } else {
-            document.getElementById('feed-pagination-wrapper')?.remove();
-        }
-    } catch (error) {
-        btn.disabled = false;
-        btn.textContent = 'Load More Posts';
-    }
-});
-</script>
 @endsection
 
 @section('right_panel')

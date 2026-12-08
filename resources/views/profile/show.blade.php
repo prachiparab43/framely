@@ -75,7 +75,7 @@
                                 </button>
                             </li>
                             <li>
-                                <form method="POST" action="{{ route('blocks.store', $profileUser) }}" onsubmit="return confirm('Block {{ '@' . $profileUser->username }}?');">
+                                <form method="POST" action="{{ route('blocks.store', $profileUser) }}" data-confirm="Block {{ '@' . $profileUser->username }}?">
                                     @csrf
                                     <button type="submit" class="dropdown-item text-danger">
                                         <i class="bi bi-slash-circle me-2"></i>Block User
