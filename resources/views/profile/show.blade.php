@@ -167,10 +167,11 @@
                     @endif
                     @if($firstMedia && $firstMedia->media_type === 'image')
                         <img
-                            src="{{ asset('storage/' . $firstMedia->file_path) }}"
+                            src="{{ asset('storage/' . ($firstMedia->thumbnail_path ?? $firstMedia->file_path)) }}"
                             alt="Post by {{ $profileUser->username }}"
                             class="w-100 h-100 object-fit-cover"
                             loading="lazy"
+                            decoding="async"
                         >
                     @elseif($firstMedia)
                         <div class="d-flex align-items-center justify-content-center bg-dark text-white">

@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Hashtag;
 use App\Models\Post;
+use Illuminate\Support\Facades\Cache;
 
 class HashtagService
 {
@@ -54,6 +55,8 @@ class HashtagService
                 ->where('posts_count', '>', 0)
                 ->decrement('posts_count');
         }
+
+        $this->forgetTrendingCache();
     }
 
     /**
@@ -70,5 +73,14 @@ class HashtagService
         Hashtag::whereIn('id', $hashtagIds)
             ->where('posts_count', '>', 0)
             ->decrement('posts_count');
+
+        $this->forgetTrendingCache();
+    }
+
+    private function forgetTrendingCache(): void
+    {
+        foreach ([6, 8, 10] as $limit) {
+            Cache::forget("explore:trending_hashtags:{$limit}");
+        }
     }
 }

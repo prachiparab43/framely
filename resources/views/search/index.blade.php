@@ -107,7 +107,7 @@
                         <div class="col-6 col-md-4">
                             <a href="{{ route('posts.show', $post) }}" class="d-block framely-card overflow-hidden position-relative ratio ratio-1x1 text-decoration-none">
                                 @if($firstMedia && $firstMedia->media_type === 'image')
-                                    <img src="{{ asset('storage/' . $firstMedia->file_path) }}" alt="Post by {{ $post->user->username }}" class="w-100 h-100 object-fit-cover" loading="lazy">
+                                    <img src="{{ asset('storage/' . ($firstMedia->thumbnail_path ?? $firstMedia->file_path)) }}" alt="Post by {{ $post->user->username }}" class="w-100 h-100 object-fit-cover" loading="lazy" decoding="async">
                                 @elseif($firstMedia)
                                     <div class="d-flex align-items-center justify-content-center bg-dark text-white">
                                         <i class="bi bi-play-circle fs-1"></i>

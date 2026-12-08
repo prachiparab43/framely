@@ -50,6 +50,7 @@ class MediaService
             $canvas = imagecreatetruecolor($targetSize, $targetSize);
             $white = imagecolorallocate($canvas, 255, 255, 255);
             imagefill($canvas, 0, 0, $white);
+            imageinterlace($canvas, true);
 
             imagecopyresampled(
                 $canvas,
@@ -107,6 +108,52 @@ class MediaService
     public function storeStoryMedia(UploadedFile $file, string $errorKey = 'media'): array
     {
         return $this->storeImageOrVideo($file, 'stories/images', 'stories/videos', 1080, $errorKey);
+    }
+
+    /**
+     * Generate a 480px square-cropped progressive JPEG thumbnail for an existing public image.
+     */
+    public function createThumbnail(string $sourceRelativePath, int $size = 480): ?string
+    {
+        $disk = Storage::disk('public');
+        if (! $disk->exists($sourceRelativePath) || ! function_exists('imagecreatefromstring')) {
+            return null;
+        }
+
+        $rawBytes = $disk->get($sourceRelativePath);
+        $source = @imagecreatefromstring($rawBytes);
+        if ($source === false) {
+            return null;
+        }
+
+        $srcW = imagesx($source);
+        $srcH = imagesy($source);
+        $crop = min($srcW, $srcH);
+        $srcX = (int) floor(($srcW - $crop) / 2);
+        $srcY = (int) floor(($srcH - $crop) / 2);
+
+        $canvas = imagecreatetruecolor($size, $size);
+        $white = imagecolorallocate($canvas, 255, 255, 255);
+        imagefill($canvas, 0, 0, $white);
+        imageinterlace($canvas, true);
+
+        imagecopyresampled($canvas, $source, 0, 0, $srcX, $srcY, $size, $size, $crop, $crop);
+
+        ob_start();
+        imagejpeg($canvas, null, 80);
+        $encoded = ob_get_clean();
+
+        imagedestroy($source);
+        imagedestroy($canvas);
+
+        if ($encoded === false) {
+            return null;
+        }
+
+        $thumbPath = 'posts/thumbs/'.Str::uuid().'.jpg';
+        $disk->put($thumbPath, $encoded);
+
+        return $thumbPath;
     }
 
     /**
@@ -200,6 +247,7 @@ class MediaService
             $canvas = imagecreatetruecolor($width, $height);
             $white = imagecolorallocate($canvas, 255, 255, 255);
             imagefill($canvas, 0, 0, $white);
+            imageinterlace($canvas, true);
             imagecopyresampled($canvas, $source, 0, 0, 0, 0, $width, $height, $srcW, $srcH);
 
             ob_start();

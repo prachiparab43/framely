@@ -85,7 +85,7 @@
                         </span>
                     @endif
                     @if($firstMedia && $firstMedia->media_type === 'image')
-                        <img src="{{ asset('storage/' . $firstMedia->file_path) }}" alt="Post by {{ $post->user->username }}" class="w-100 h-100 object-fit-cover" loading="lazy">
+                        <img src="{{ asset('storage/' . ($firstMedia->thumbnail_path ?? $firstMedia->file_path)) }}" alt="Post by {{ $post->user->username }}" class="w-100 h-100 object-fit-cover" loading="lazy" decoding="async">
                     @elseif($firstMedia)
                         <div class="d-flex align-items-center justify-content-center bg-dark text-white">
                             <i class="bi bi-play-circle fs-1"></i>

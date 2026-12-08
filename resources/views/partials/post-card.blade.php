@@ -91,6 +91,7 @@
                                 class="d-block w-100"
                                 style="max-height: 540px; object-fit: contain;"
                                 loading="lazy"
+                                decoding="async"
                             >
                         @endif
                     </div>
@@ -120,6 +121,7 @@
                         class="w-100"
                         style="max-height: 560px; object-fit: contain;"
                         loading="lazy"
+                        decoding="async"
                     >
                 </a>
             @endif

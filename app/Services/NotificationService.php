@@ -6,6 +6,7 @@ use App\Models\Notification;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 
 class NotificationService
 {
@@ -29,7 +30,7 @@ class NotificationService
             return null;
         }
 
-        return Notification::create([
+        $notification = Notification::create([
             'user_id' => $recipient->id,
             'actor_id' => $actor->id,
             'type' => $type,
@@ -37,6 +38,10 @@ class NotificationService
             'notifiable_id' => $notifiable?->getKey(),
             'data' => $data,
         ]);
+
+        Cache::forget("user:{$recipient->id}:unread_notifications");
+
+        return $notification;
     }
 
     public function listFor(User $user, int $perPage = 20): LengthAwarePaginator
@@ -54,20 +59,29 @@ class NotificationService
 
     public function unreadCountFor(User $user): int
     {
-        return $user->socialNotifications()->unread()->count();
+        return Cache::remember(
+            "user:{$user->id}:unread_notifications",
+            now()->addMinutes(2),
+            fn () => $user->socialNotifications()->unread()->count()
+        );
     }
 
     public function markAsRead(Notification $notification): void
     {
         if ($notification->read_at === null) {
             $notification->update(['read_at' => now()]);
+            Cache::forget("user:{$notification->user_id}:unread_notifications");
         }
     }
 
     public function markAllAsRead(User $user): int
     {
-        return $user->socialNotifications()
+        $updated = $user->socialNotifications()
             ->unread()
             ->update(['read_at' => now()]);
+
+        Cache::forget("user:{$user->id}:unread_notifications");
+
+        return $updated;
     }
 }

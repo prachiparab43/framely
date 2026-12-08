@@ -101,6 +101,9 @@ class SafetyService
         foreach ($user->posts()->with('media')->get() as $post) {
             foreach ($post->media as $media) {
                 $pathsToDelete[] = $media->file_path;
+                if ($media->thumbnail_path) {
+                    $pathsToDelete[] = $media->thumbnail_path;
+                }
             }
         }
 

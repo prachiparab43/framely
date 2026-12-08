@@ -7,6 +7,7 @@ use App\Models\Post;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\Cache;
 
 class ExploreService
 {
@@ -55,12 +56,14 @@ class ExploreService
      */
     public function trendingHashtags(int $limit = 10): Collection
     {
-        return Hashtag::query()
-            ->where('posts_count', '>', 0)
-            ->orderByDesc('posts_count')
-            ->orderBy('name')
-            ->limit($limit)
-            ->get();
+        return Cache::remember("explore:trending_hashtags:{$limit}", now()->addMinutes(5), function () use ($limit) {
+            return Hashtag::query()
+                ->where('posts_count', '>', 0)
+                ->orderByDesc('posts_count')
+                ->orderBy('name')
+                ->limit($limit)
+                ->get();
+        });
     }
 
     /**

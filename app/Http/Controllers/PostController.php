@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\Post\StorePostRequest;
 use App\Http\Requests\Post\UpdatePostRequest;
+use App\Jobs\GeneratePostThumbnailsJob;
 use App\Models\Post;
 use App\Models\PostMedia;
 use App\Services\HashtagService;
@@ -76,6 +77,8 @@ class PostController extends Controller
             throw $e;
         }
 
+        GeneratePostThumbnailsJob::dispatch($post->id);
+
         return redirect()
             ->route('posts.show', $post)
             ->with('status', 'Post published successfully.');
@@ -138,7 +141,7 @@ class PostController extends Controller
     {
         Gate::authorize('delete', $post);
 
-        $mediaPaths = $post->media()->pluck('file_path')->all();
+        $mediaFiles = $post->media()->get(['file_path', 'thumbnail_path']);
         $user = $request->user();
 
         DB::transaction(function () use ($post, $user): void {
@@ -150,8 +153,9 @@ class PostController extends Controller
                 ->decrement('posts_count');
         });
 
-        foreach ($mediaPaths as $path) {
-            $this->mediaService->deletePublicFile($path);
+        foreach ($mediaFiles as $media) {
+            $this->mediaService->deletePublicFile($media->file_path);
+            $this->mediaService->deletePublicFile($media->thumbnail_path);
         }
 
         return redirect()
