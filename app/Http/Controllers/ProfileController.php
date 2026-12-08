@@ -36,6 +36,22 @@ class ProfileController extends Controller
                 ->paginate(12)
             : null;
 
+        $pendingRequests = $isOwnProfile
+            ? $user->receivedFollowRequests()
+                ->where('status', 'pending')
+                ->with('requester.profile')
+                ->latest()
+                ->get()
+            : collect();
+
+        $followersList = $canViewPosts
+            ? $user->followers()->with('profile')->limit(50)->get()
+            : collect();
+
+        $followingList = $canViewPosts
+            ? $user->following()->with('profile')->limit(50)->get()
+            : collect();
+
         return view('profile.show', [
             'profileUser' => $user,
             'profile' => $profile,
@@ -44,6 +60,9 @@ class ProfileController extends Controller
             'isFollowing' => $isFollowing,
             'hasPendingRequest' => $hasPendingRequest,
             'posts' => $posts,
+            'pendingRequests' => $pendingRequests,
+            'followersList' => $followersList,
+            'followingList' => $followingList,
         ]);
     }
 

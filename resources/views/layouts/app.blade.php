@@ -51,6 +51,10 @@
                     <i class="bi bi-plus-square"></i>
                     <span>Create</span>
                 </a>
+                <a href="{{ route('saved.index') }}" class="framely-nav-link {{ request()->routeIs('saved.*') ? 'active' : '' }}">
+                    <i class="bi bi-bookmark"></i>
+                    <span>Saved</span>
+                </a>
                 <a href="{{ route('profile.show', $authUser) }}" class="framely-nav-link {{ request()->routeIs('profile.*') ? 'active' : '' }}">
                     <i class="bi bi-person-circle"></i>
                     <span>Profile</span>

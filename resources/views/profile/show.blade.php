@@ -34,23 +34,34 @@
                     <a href="{{ route('profile.edit') }}" class="btn btn-outline-secondary btn-sm fw-semibold">
                         <i class="bi bi-pencil me-1"></i>Edit Profile
                     </a>
+                    <a href="{{ route('saved.index') }}" class="btn btn-outline-secondary btn-sm fw-semibold">
+                        <i class="bi bi-bookmark me-1"></i>Saved
+                    </a>
                 @else
-                    <span class="badge bg-light text-dark border px-3 py-2">
+                    <button
+                        type="button"
+                        class="btn btn-sm px-3 js-follow-btn {{ ($isFollowing || $hasPendingRequest) ? 'btn-outline-secondary' : 'btn-framely' }}"
+                        data-url="{{ route('follow.toggle', $profileUser) }}"
+                    >
                         @if($isFollowing)
                             Following
                         @elseif($hasPendingRequest)
                             Requested
                         @else
-                            Public / Follow in Phase 6
+                            Follow
                         @endif
-                    </span>
+                    </button>
                 @endif
             </div>
 
             <div class="d-flex flex-wrap gap-4 mb-3 small">
                 <div><span class="fw-bold">{{ $profile->posts_count }}</span> <span class="text-muted">posts</span></div>
-                <div><span class="fw-bold">{{ $profile->followers_count }}</span> <span class="text-muted">followers</span></div>
-                <div><span class="fw-bold">{{ $profile->following_count }}</span> <span class="text-muted">following</span></div>
+                <button type="button" class="btn btn-link p-0 text-decoration-none text-dark small" data-bs-toggle="modal" data-bs-target="#followersModal">
+                    <span class="fw-bold" data-followers-count>{{ $profile->followers_count }}</span> <span class="text-muted">followers</span>
+                </button>
+                <button type="button" class="btn btn-link p-0 text-decoration-none text-dark small" data-bs-toggle="modal" data-bs-target="#followingModal">
+                    <span class="fw-bold">{{ $profile->following_count }}</span> <span class="text-muted">following</span>
+                </button>
             </div>
 
             <div class="fw-semibold">{{ $profileUser->name }}</div>
@@ -70,6 +81,37 @@
         </div>
     </div>
 </div>
+
+@if($isOwnProfile && $pendingRequests->isNotEmpty())
+    <div class="framely-card p-4 mb-4">
+        <h2 class="h6 fw-bold mb-3">Pending Follow Requests ({{ $pendingRequests->count() }})</h2>
+        <div class="d-flex flex-column gap-2">
+            @foreach($pendingRequests as $req)
+                <div class="d-flex align-items-center justify-content-between gap-2 p-2 bg-light rounded-3">
+                    <a href="{{ route('profile.show', $req->requester) }}" class="d-flex align-items-center gap-2 text-decoration-none text-dark">
+                        <span class="framely-avatar-fallback" style="width: 34px; height: 34px; font-size: 0.85rem;">
+                            {{ strtoupper(substr($req->requester->name, 0, 1)) }}
+                        </span>
+                        <div class="small">
+                            <span class="fw-semibold">{{ '@' . $req->requester->username }}</span>
+                            <span class="text-muted ms-1">{{ $req->requester->name }}</span>
+                        </div>
+                    </a>
+                    <div class="d-flex gap-2">
+                        <form method="POST" action="{{ route('follow-requests.accept', $req) }}">
+                            @csrf
+                            <button type="submit" class="btn btn-framely btn-sm">Confirm</button>
+                        </form>
+                        <form method="POST" action="{{ route('follow-requests.decline', $req) }}">
+                            @csrf
+                            <button type="submit" class="btn btn-outline-secondary btn-sm">Decline</button>
+                        </form>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+    </div>
+@endif
 
 @if(! $canViewPosts)
     <div class="framely-card p-5 text-center">
@@ -125,6 +167,58 @@
                 &#64;{{ $profileUser->username }} hasn't shared any posts yet.
             @endif
         </p>
+    </div>
+@endif
+
+@if($canViewPosts)
+    {{-- Followers Modal --}}
+    <div class="modal fade" id="followersModal" tabindex="-1" aria-labelledby="followersModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title h6 fw-bold" id="followersModalLabel">Followers</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    @forelse($followersList as $follower)
+                        <a href="{{ route('profile.show', $follower) }}" class="d-flex align-items-center gap-2 text-decoration-none text-dark py-2 border-bottom">
+                            <span class="framely-avatar-fallback" style="width: 34px; height: 34px; font-size: 0.85rem;">{{ strtoupper(substr($follower->name, 0, 1)) }}</span>
+                            <div>
+                                <div class="fw-semibold small">{{ '@' . $follower->username }}</div>
+                                <div class="text-muted" style="font-size: 0.75rem;">{{ $follower->name }}</div>
+                            </div>
+                        </a>
+                    @empty
+                        <p class="text-muted small mb-0">No followers yet.</p>
+                    @endforelse
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- Following Modal --}}
+    <div class="modal fade" id="followingModal" tabindex="-1" aria-labelledby="followingModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title h6 fw-bold" id="followingModalLabel">Following</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    @forelse($followingList as $followedUser)
+                        <a href="{{ route('profile.show', $followedUser) }}" class="d-flex align-items-center gap-2 text-decoration-none text-dark py-2 border-bottom">
+                            <span class="framely-avatar-fallback" style="width: 34px; height: 34px; font-size: 0.85rem;">{{ strtoupper(substr($followedUser->name, 0, 1)) }}</span>
+                            <div>
+                                <div class="fw-semibold small">{{ '@' . $followedUser->username }}</div>
+                                <div class="text-muted" style="font-size: 0.75rem;">{{ $followedUser->name }}</div>
+                            </div>
+                        </a>
+                    @empty
+                        <p class="text-muted small mb-0">Not following anyone yet.</p>
+                    @endforelse
+                </div>
+            </div>
+        </div>
     </div>
 @endif
 @endsection

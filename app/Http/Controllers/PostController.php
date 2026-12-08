@@ -93,6 +93,12 @@ class PostController extends Controller
 
         Gate::authorize('view', $post);
 
+        $viewer = $request->user();
+        $post->loadExists([
+            'likes as is_liked_by_auth' => fn ($q) => $q->where('user_id', $viewer->id),
+            'savedByUsers as is_saved_by_auth' => fn ($q) => $q->where('user_id', $viewer->id),
+        ]);
+
         return view('posts.show', [
             'post' => $post,
         ]);

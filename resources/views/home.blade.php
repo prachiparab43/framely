@@ -119,7 +119,13 @@ document.getElementById('load-more-posts-btn')?.addEventListener('click', async 
                     <div class="text-muted text-truncate" style="font-size: 0.75rem;">{{ $suggested->name }}</div>
                 </div>
             </a>
-            <a href="{{ route('profile.show', $suggested) }}" class="btn btn-sm btn-outline-primary flex-shrink-0">View</a>
+            <button
+                type="button"
+                class="btn btn-sm btn-framely flex-shrink-0 js-follow-btn"
+                data-url="{{ route('follow.toggle', $suggested) }}"
+            >
+                Follow
+            </button>
         </div>
     @empty
         <p class="text-muted small mb-0">No new suggestions right now.</p>

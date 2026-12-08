@@ -30,6 +30,10 @@ class FeedService
                 'media',
                 'hashtags',
             ])
+            ->withExists([
+                'likes as is_liked_by_auth' => fn ($q) => $q->where('user_id', $user->id),
+                'savedByUsers as is_saved_by_auth' => fn ($q) => $q->where('user_id', $user->id),
+            ])
             ->latest()
             ->paginate($perPage);
     }

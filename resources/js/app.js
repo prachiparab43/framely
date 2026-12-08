@@ -1,4 +1,5 @@
 import * as bootstrap from 'bootstrap';
+import './modules/interactions';
 
 window.bootstrap = bootstrap;
 

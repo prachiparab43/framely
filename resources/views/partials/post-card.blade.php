@@ -114,22 +114,54 @@
     @endif
 
     {{-- Interaction Summary & Body --}}
+    @php
+        $liked = (bool) ($post->is_liked_by_auth ?? false);
+        $saved = (bool) ($post->is_saved_by_auth ?? false);
+    @endphp
     <div class="p-3">
         <div class="d-flex align-items-center justify-content-between mb-2">
             <div class="d-flex align-items-center gap-3">
-                <span class="text-muted small">
-                    <i class="bi bi-heart me-1"></i>{{ $post->likes_count }}
-                </span>
-                <a href="{{ route('posts.show', $post) }}" class="text-muted text-decoration-none small">
-                    <i class="bi bi-chat me-1"></i>{{ $post->comments_count }}
+                <button
+                    type="button"
+                    class="btn btn-link p-0 text-dark text-decoration-none d-inline-flex align-items-center gap-1 js-like-btn"
+                    data-url="{{ route('posts.like', $post) }}"
+                    aria-pressed="{{ $liked ? 'true' : 'false' }}"
+                    aria-label="Like post"
+                >
+                    <i class="bi {{ $liked ? 'bi-heart-fill text-danger' : 'bi-heart' }} fs-5"></i>
+                    <span class="small fw-semibold js-like-count">{{ $post->likes_count }}</span>
+                </button>
+
+                <a href="{{ route('posts.show', $post) }}#comments-section" class="text-dark text-decoration-none d-inline-flex align-items-center gap-1">
+                    <i class="bi bi-chat fs-5"></i>
+                    <span class="small fw-semibold js-comments-count">{{ $post->comments_count }}</span>
                 </a>
+
+                <button
+                    type="button"
+                    class="btn btn-link p-0 text-dark text-decoration-none d-inline-flex align-items-center gap-1 js-share-btn"
+                    data-share-url="{{ route('posts.show', $post) }}"
+                    aria-label="Share post"
+                >
+                    <i class="bi bi-send fs-5"></i>
+                    <span class="small text-muted js-share-label"></span>
+                </button>
             </div>
-            <a href="{{ route('posts.show', $post) }}" class="small text-decoration-none">View details</a>
+
+            <button
+                type="button"
+                class="btn btn-link p-0 text-dark text-decoration-none js-save-btn"
+                data-url="{{ route('posts.save', $post) }}"
+                aria-pressed="{{ $saved ? 'true' : 'false' }}"
+                aria-label="Save post"
+            >
+                <i class="bi {{ $saved ? 'bi-bookmark-fill text-primary' : 'bi-bookmark' }} fs-5"></i>
+            </button>
         </div>
 
         @if($post->caption)
             <p class="mb-2 small" style="white-space: pre-line;">
-                <a href="{{ route('profile.show', $post->user) }}" class="fw-semibold text-dark text-decoration-none me-1">&#64;{{ $post->user->username }}</a>
+                <a href="{{ route('profile.show', $post->user) }}" class="fw-semibold text-dark text-decoration-none me-1">{{ '@' . $post->user->username }}</a>
                 {{ $post->caption }}
             </p>
         @endif
