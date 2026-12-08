@@ -1,11 +1,106 @@
-@import 'tailwindcss';
+@import 'bootstrap/dist/css/bootstrap.min.css';
+@import 'bootstrap-icons/font/bootstrap-icons.css';
 
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
-@source '../**/*.blade.php';
-@source '../**/*.js';
+:root {
+    --framely-bg: #f8f9fb;
+    --framely-surface: #ffffff;
+    --framely-border: #e5e7eb;
+    --framely-text: #111827;
+    --framely-muted: #6b7280;
+    --framely-primary: #2563eb;
+    --framely-primary-hover: #1d4ed8;
+    --framely-accent: #0ea5e9;
+    --framely-sidebar-w: 244px;
+}
 
-@theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+body {
+    background-color: var(--framely-bg);
+    color: var(--framely-text);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    min-height: 100vh;
+}
+
+.framely-brand {
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--framely-text);
+    text-decoration: none;
+}
+
+.framely-card {
+    background: var(--framely-surface);
+    border: 1px solid var(--framely-border);
+    border-radius: 1rem;
+    box-shadow: 0 1px 3px rgba(17, 24, 39, 0.04);
+}
+
+.framely-sidebar {
+    width: var(--framely-sidebar-w);
+    background: var(--framely-surface);
+    border-right: 1px solid var(--framely-border);
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1020;
+    padding: 1.5rem 1rem;
+}
+
+.framely-main-with-sidebar {
+    margin-left: var(--framely-sidebar-w);
+}
+
+.framely-nav-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.65rem 0.9rem;
+    border-radius: 0.75rem;
+    color: var(--framely-text);
+    text-decoration: none;
+    font-weight: 500;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.framely-nav-link:hover,
+.framely-nav-link.active {
+    background-color: #eff6ff;
+    color: var(--framely-primary);
+}
+
+.framely-mobile-bottom-nav {
+    background: var(--framely-surface);
+    border-top: 1px solid var(--framely-border);
+    z-index: 1030;
+}
+
+.btn-framely {
+    background-color: var(--framely-primary);
+    border-color: var(--framely-primary);
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.btn-framely:hover {
+    background-color: var(--framely-primary-hover);
+    border-color: var(--framely-primary-hover);
+    color: #ffffff;
+}
+
+.framely-avatar-fallback {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    background: linear-gradient(135deg, var(--framely-primary), var(--framely-accent));
+    color: #ffffff;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+@media (max-width: 991.98px) {
+    .framely-main-with-sidebar {
+        margin-left: 0;
+        padding-bottom: 4.5rem;
+    }
 }
