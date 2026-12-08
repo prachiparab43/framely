@@ -4,12 +4,13 @@ namespace App\Services;
 
 use App\Models\Notification;
 use App\Models\User;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Model;
 
 class NotificationService
 {
     /**
-     * Record a social notification unless the actor is the recipient.
+     * Record a social notification unless the actor is the recipient or blocked.
      *
      * @param  array<string, mixed>  $data
      */
@@ -36,5 +37,37 @@ class NotificationService
             'notifiable_id' => $notifiable?->getKey(),
             'data' => $data,
         ]);
+    }
+
+    public function listFor(User $user, int $perPage = 20): LengthAwarePaginator
+    {
+        $blockedByMe = $user->blockedUsers()->pluck('users.id')->all();
+        $blockingMe = $user->blockedByUsers()->pluck('users.id')->all();
+        $blockedIds = array_values(array_unique(array_merge($blockedByMe, $blockingMe)));
+
+        return $user->socialNotifications()
+            ->when($blockedIds !== [], fn ($q) => $q->whereNotIn('actor_id', $blockedIds))
+            ->with(['actor.profile', 'notifiable'])
+            ->latest()
+            ->paginate($perPage);
+    }
+
+    public function unreadCountFor(User $user): int
+    {
+        return $user->socialNotifications()->unread()->count();
+    }
+
+    public function markAsRead(Notification $notification): void
+    {
+        if ($notification->read_at === null) {
+            $notification->update(['read_at' => now()]);
+        }
+    }
+
+    public function markAllAsRead(User $user): int
+    {
+        return $user->socialNotifications()
+            ->unread()
+            ->update(['read_at' => now()]);
     }
 }

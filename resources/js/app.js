@@ -1,5 +1,6 @@
 import * as bootstrap from 'bootstrap';
 import './modules/interactions';
+import './modules/notifications';
 import './modules/search';
 import './modules/stories';
 

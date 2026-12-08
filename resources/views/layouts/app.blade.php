@@ -39,9 +39,12 @@
                     <i class="bi bi-search"></i>
                     <span>Search</span>
                 </a>
-                <a href="{{ route('home') }}#notifications-upcoming" class="framely-nav-link text-muted">
+                <a href="{{ route('notifications.index') }}" class="framely-nav-link {{ request()->routeIs('notifications.*') ? 'active' : '' }}">
                     <i class="bi bi-bell"></i>
-                    <span>Notifications</span>
+                    <span class="flex-grow-1">Notifications</span>
+                    <span class="badge bg-danger rounded-pill js-unread-notifications-badge {{ ($unreadNotificationsCount ?? 0) > 0 ? '' : 'd-none' }}">
+                        {{ ($unreadNotificationsCount ?? 0) > 99 ? '99+' : ($unreadNotificationsCount ?? 0) }}
+                    </span>
                 </a>
                 <a href="{{ route('home') }}#messages-upcoming" class="framely-nav-link text-muted">
                     <i class="bi bi-chat-dots"></i>
@@ -125,7 +128,12 @@
             <a href="{{ route('search.index') }}" class="text-dark fs-5"><i class="bi bi-search"></i></a>
             <a href="{{ route('explore.index') }}" class="text-dark fs-5"><i class="bi bi-compass"></i></a>
             <a href="{{ route('posts.create') }}" class="text-primary fs-5"><i class="bi bi-plus-square"></i></a>
-            <a href="{{ route('home') }}#notifications-upcoming" class="text-muted fs-5"><i class="bi bi-bell"></i></a>
+            <a href="{{ route('notifications.index') }}" class="text-dark fs-5 position-relative">
+                <i class="bi bi-bell"></i>
+                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger js-unread-notifications-badge {{ ($unreadNotificationsCount ?? 0) > 0 ? '' : 'd-none' }}" style="font-size: 0.6rem;">
+                    {{ ($unreadNotificationsCount ?? 0) > 99 ? '99+' : ($unreadNotificationsCount ?? 0) }}
+                </span>
+            </a>
             <a href="{{ route('home') }}#messages-upcoming" class="text-muted fs-5"><i class="bi bi-chat-dots"></i></a>
             <a href="{{ route('profile.show', $authUser) }}" class="text-dark fs-5"><i class="bi bi-person-circle"></i></a>
         </div>
