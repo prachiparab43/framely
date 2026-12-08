@@ -3,13 +3,17 @@
 namespace App\Http\Controllers;
 
 use App\Services\FeedService;
+use App\Services\StoryService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class HomeController extends Controller
 {
-    public function __construct(private readonly FeedService $feedService) {}
+    public function __construct(
+        private readonly FeedService $feedService,
+        private readonly StoryService $storyService
+    ) {}
 
     public function index(Request $request): View|JsonResponse
     {
@@ -30,11 +34,13 @@ class HomeController extends Controller
         }
 
         $suggestedUsers = $this->feedService->suggestedAccountsFor($user, 5);
+        $storyTrayUsers = $this->storyService->activeStoriesTrayFor($user);
 
         return view('home', [
             'user' => $user,
             'posts' => $posts,
             'suggestedUsers' => $suggestedUsers,
+            'storyTrayUsers' => $storyTrayUsers,
         ]);
     }
 }

@@ -3,22 +3,39 @@
 @section('title', 'Home — Framely')
 
 @section('content')
-{{-- Top Stories Bar (populated with active 24h stories in Phase 8) --}}
+{{-- Top Stories Bar --}}
 <section class="framely-card p-3 mb-4" aria-label="Stories">
-    <div class="d-flex align-items-center justify-content-between">
-        <div class="d-flex align-items-center gap-3 overflow-auto">
-            <div class="text-center flex-shrink-0">
-                <div class="rounded-circle border border-2 border-primary d-flex align-items-center justify-content-center mx-auto mb-1" style="width: 56px; height: 56px;">
-                    @if($user->profile?->avatar_path)
-                        <img src="{{ asset('storage/' . $user->profile->avatar_path) }}" alt="{{ $user->name }}" class="rounded-circle object-fit-cover" style="width: 48px; height: 48px;">
-                    @else
-                        <span class="framely-avatar-fallback" style="width: 48px; height: 48px;">{{ strtoupper(substr($user->name, 0, 1)) }}</span>
-                    @endif
+    <div class="d-flex align-items-center justify-content-between gap-3">
+        <div class="d-flex align-items-center gap-3 overflow-auto pb-1">
+            <a href="{{ route('stories.create') }}" class="text-center flex-shrink-0 text-decoration-none text-dark">
+                <div class="rounded-circle border border-2 border-dashed border-primary d-flex align-items-center justify-content-center mx-auto mb-1 bg-primary-subtle text-primary" style="width: 58px; height: 58px;">
+                    <i class="bi bi-plus-lg fs-4"></i>
                 </div>
-                <div class="text-truncate" style="max-width: 68px; font-size: 0.72rem;">Your Story</div>
-            </div>
-            <div class="text-muted small">24-hour stories bar ready for Phase 8.</div>
+                <div class="text-truncate" style="max-width: 68px; font-size: 0.72rem;">Add Story</div>
+            </a>
+
+            @foreach($storyTrayUsers as $storyUser)
+                @php
+                    $hasUnseen = $storyUser->stories->contains(fn ($s) => ! (bool) ($s->is_viewed_by_auth ?? false));
+                @endphp
+                <a href="{{ route('stories.show', $storyUser) }}" class="text-center flex-shrink-0 text-decoration-none text-dark">
+                    <div
+                        class="rounded-circle p-1 mx-auto mb-1 {{ $hasUnseen ? 'border border-2 border-primary' : 'border border-2 border-secondary-subtle' }}"
+                        style="width: 58px; height: 58px;"
+                    >
+                        @if($storyUser->profile?->avatar_path)
+                            <img src="{{ asset('storage/' . $storyUser->profile->avatar_path) }}" alt="{{ $storyUser->name }}" class="rounded-circle object-fit-cover w-100 h-100">
+                        @else
+                            <span class="framely-avatar-fallback w-100 h-100" style="font-size: 1rem;">{{ strtoupper(substr($storyUser->name, 0, 1)) }}</span>
+                        @endif
+                    </div>
+                    <div class="text-truncate {{ $hasUnseen ? 'fw-semibold' : 'text-muted' }}" style="max-width: 68px; font-size: 0.72rem;">
+                        {{ $storyUser->id === $user->id ? 'Your Story' : $storyUser->username }}
+                    </div>
+                </a>
+            @endforeach
         </div>
+
         <a href="{{ route('posts.create') }}" class="btn btn-framely btn-sm flex-shrink-0">
             <i class="bi bi-plus-lg me-1"></i>New Post
         </a>

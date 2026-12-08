@@ -90,12 +90,52 @@ class MediaService
     }
 
     /**
-     * Validate and store a post image or video, returning normalized metadata.
+     * Validate and store a post image or video.
      *
      * @return array{media_type: string, file_path: string, mime_type: string, file_size: int, width: ?int, height: ?int}
      */
     public function storePostMedia(UploadedFile $file, string $errorKey = 'media'): array
     {
+        return $this->storeImageOrVideo($file, 'posts/images', 'posts/videos', 1440, $errorKey);
+    }
+
+    /**
+     * Validate and store a 24-hour story image or video.
+     *
+     * @return array{media_type: string, file_path: string, mime_type: string, file_size: int, width: ?int, height: ?int}
+     */
+    public function storeStoryMedia(UploadedFile $file, string $errorKey = 'media'): array
+    {
+        return $this->storeImageOrVideo($file, 'stories/images', 'stories/videos', 1080, $errorKey);
+    }
+
+    /**
+     * Safely delete an old public file (preserving seeded demo assets).
+     */
+    public function deletePublicFile(?string $relativePath): void
+    {
+        if (! $relativePath || str_starts_with($relativePath, 'seed/')) {
+            return;
+        }
+
+        $disk = Storage::disk('public');
+        if ($disk->exists($relativePath)) {
+            $disk->delete($relativePath);
+        }
+    }
+
+    /**
+     * Shared image/video validator and optimizer for posts and stories.
+     *
+     * @return array{media_type: string, file_path: string, mime_type: string, file_size: int, width: ?int, height: ?int}
+     */
+    private function storeImageOrVideo(
+        UploadedFile $file,
+        string $imageDir,
+        string $videoDir,
+        int $maxDim,
+        string $errorKey
+    ): array {
         $realPath = $file->getRealPath();
         $detectedMime = $realPath ? (mime_content_type($realPath) ?: $file->getMimeType()) : $file->getMimeType();
 
@@ -108,11 +148,11 @@ class MediaService
 
             $ext = self::ALLOWED_VIDEO_MIMES[$detectedMime];
             $filename = Str::uuid().'.'.$ext;
-            Storage::disk('public')->putFileAs('posts/videos', $file, $filename);
+            Storage::disk('public')->putFileAs($videoDir, $file, $filename);
 
             return [
                 'media_type' => 'video',
-                'file_path' => 'posts/videos/'.$filename,
+                'file_path' => $videoDir.'/'.$filename,
                 'mime_type' => $detectedMime,
                 'file_size' => (int) $file->getSize(),
                 'width' => null,
@@ -134,7 +174,7 @@ class MediaService
         }
 
         $disk = Storage::disk('public');
-        $relativePath = 'posts/images/'.Str::uuid().'.jpg';
+        $relativePath = $imageDir.'/'.Str::uuid().'.jpg';
         $width = (int) $imageInfo[0];
         $height = (int) $imageInfo[1];
         $fileSize = (int) $file->getSize();
@@ -145,7 +185,6 @@ class MediaService
             : false;
 
         if ($source !== false) {
-            $maxDim = 1440;
             $srcW = imagesx($source);
             $srcH = imagesy($source);
 
@@ -172,7 +211,7 @@ class MediaService
 
             if ($encoded === false) {
                 throw ValidationException::withMessages([
-                    $errorKey => 'Unable to process uploaded post image.',
+                    $errorKey => 'Unable to process uploaded image.',
                 ]);
             }
 
@@ -180,8 +219,8 @@ class MediaService
             $fileSize = strlen($encoded);
         } else {
             $ext = $file->guessExtension() ?: 'jpg';
-            $relativePath = 'posts/images/'.Str::uuid().'.'.$ext;
-            $disk->putFileAs('posts/images', $file, basename($relativePath));
+            $relativePath = $imageDir.'/'.Str::uuid().'.'.$ext;
+            $disk->putFileAs($imageDir, $file, basename($relativePath));
         }
 
         return [
@@ -192,20 +231,5 @@ class MediaService
             'width' => $width,
             'height' => $height,
         ];
-    }
-
-    /**
-     * Safely delete an old public file (preserving seeded demo assets).
-     */
-    public function deletePublicFile(?string $relativePath): void
-    {
-        if (! $relativePath || str_starts_with($relativePath, 'seed/')) {
-            return;
-        }
-
-        $disk = Storage::disk('public');
-        if ($disk->exists($relativePath)) {
-            $disk->delete($relativePath);
-        }
     }
 }

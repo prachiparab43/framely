@@ -1,6 +1,7 @@
 import * as bootstrap from 'bootstrap';
 import './modules/interactions';
 import './modules/search';
+import './modules/stories';
 
 window.bootstrap = bootstrap;
 

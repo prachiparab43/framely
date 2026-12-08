@@ -13,6 +13,7 @@ use App\Http\Controllers\PostController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SavedPostController;
 use App\Http\Controllers\SearchController;
+use App\Http\Controllers\StoryController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -82,4 +83,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/posts/{post}/save', [SavedPostController::class, 'toggle'])->middleware('throttle:60,1')->name('posts.save');
     Route::post('/posts/{post}/comments', [CommentController::class, 'store'])->middleware('throttle:30,1')->name('comments.store');
     Route::delete('/comments/{comment}', [CommentController::class, 'destroy'])->name('comments.destroy');
+
+    Route::get('/stories/create', [StoryController::class, 'create'])->name('stories.create');
+    Route::post('/stories', [StoryController::class, 'store'])->middleware('throttle:20,1')->name('stories.store');
+    Route::get('/stories/{user:username}', [StoryController::class, 'show'])->name('stories.show');
+    Route::post('/stories/{story}/view', [StoryController::class, 'recordView'])->name('stories.view');
+    Route::delete('/stories/{story}', [StoryController::class, 'destroy'])->name('stories.destroy');
 });
