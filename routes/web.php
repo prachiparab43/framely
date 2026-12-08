@@ -5,12 +5,14 @@ use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\CommentController;
+use App\Http\Controllers\ExploreController;
 use App\Http\Controllers\FollowController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LikeController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SavedPostController;
+use App\Http\Controllers\SearchController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -54,6 +56,9 @@ Route::middleware('auth')->group(function () {
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/home', [HomeController::class, 'index'])->name('home');
+    Route::get('/explore', [ExploreController::class, 'index'])->name('explore.index');
+    Route::get('/explore/tags/{tag}', [ExploreController::class, 'hashtag'])->name('explore.hashtag');
+    Route::get('/search', [SearchController::class, 'index'])->middleware('throttle:60,1')->name('search.index');
 
     Route::get('/u/{user:username}', [ProfileController::class, 'show'])->name('profile.show');
     Route::post('/u/{user:username}/follow', [FollowController::class, 'toggle'])->middleware('throttle:30,1')->name('follow.toggle');

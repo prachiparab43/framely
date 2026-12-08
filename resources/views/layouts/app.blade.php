@@ -31,11 +31,11 @@
                     <i class="bi bi-house-door"></i>
                     <span>Home</span>
                 </a>
-                <a href="{{ route('home') }}#explore-upcoming" class="framely-nav-link text-muted">
+                <a href="{{ route('explore.index') }}" class="framely-nav-link {{ request()->routeIs('explore.*') ? 'active' : '' }}">
                     <i class="bi bi-compass"></i>
                     <span>Explore</span>
                 </a>
-                <a href="{{ route('home') }}#search-upcoming" class="framely-nav-link text-muted">
+                <a href="{{ route('search.index') }}" class="framely-nav-link {{ request()->routeIs('search.*') ? 'active' : '' }}">
                     <i class="bi bi-search"></i>
                     <span>Search</span>
                 </a>
@@ -122,8 +122,8 @@
     <nav class="framely-mobile-bottom-nav d-lg-none fixed-bottom py-2" aria-label="Mobile Navigation">
         <div class="d-flex justify-content-around align-items-center">
             <a href="{{ route('home') }}" class="text-dark fs-5"><i class="bi bi-house-door-fill"></i></a>
-            <a href="{{ route('home') }}#search-upcoming" class="text-muted fs-5"><i class="bi bi-search"></i></a>
-            <a href="{{ route('home') }}#explore-upcoming" class="text-muted fs-5"><i class="bi bi-compass"></i></a>
+            <a href="{{ route('search.index') }}" class="text-dark fs-5"><i class="bi bi-search"></i></a>
+            <a href="{{ route('explore.index') }}" class="text-dark fs-5"><i class="bi bi-compass"></i></a>
             <a href="{{ route('posts.create') }}" class="text-primary fs-5"><i class="bi bi-plus-square"></i></a>
             <a href="{{ route('home') }}#notifications-upcoming" class="text-muted fs-5"><i class="bi bi-bell"></i></a>
             <a href="{{ route('home') }}#messages-upcoming" class="text-muted fs-5"><i class="bi bi-chat-dots"></i></a>

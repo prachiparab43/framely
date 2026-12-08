@@ -169,7 +169,7 @@
         @if($post->hashtags->isNotEmpty())
             <div class="d-flex flex-wrap gap-1">
                 @foreach($post->hashtags as $tag)
-                    <span class="badge bg-primary-subtle text-primary fw-normal">#{{ $tag->name }}</span>
+                    <a href="{{ route('explore.hashtag', $tag->name) }}" class="badge bg-primary-subtle text-primary fw-normal text-decoration-none">#{{ $tag->name }}</a>
                 @endforeach
             </div>
         @endif
