@@ -29,6 +29,8 @@
 
 ## 2. Ubuntu 24.04 Server Setup
 
+Install Nginx, MySQL 8.0, PHP 8.3-FPM + extensions, Supervisor, Certbot, UFW, and Fail2ban:
+
 ```bash
 sudo apt update && sudo apt upgrade -y
 sudo apt install -y nginx mysql-server supervisor certbot python3-certbot-nginx \
@@ -37,18 +39,34 @@ sudo apt install -y nginx mysql-server supervisor certbot python3-certbot-nginx 
     php8.3-bcmath php8.3-curl php8.3-zip php8.3-gd php8.3-intl
 ```
 
-Install Composer & Node.js 20+ LTS, then configure PHP limits in `/etc/php/8.3/fpm/php.ini`:
+Install Composer globally and Node.js 22 LTS:
+
+```bash
+curl -sS https://getcomposer.org/installer | php
+sudo mv composer.phar /usr/local/bin/composer
+composer --version
+
+curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
+sudo apt install -y nodejs
+node -v && npm -v
+```
+
+Configure PHP-FPM limits in `/etc/php/8.3/fpm/php.ini`:
 ```ini
 upload_max_filesize = 40M
 post_max_size = 40M
 memory_limit = 512M
 expose_php = Off
 ```
-Restart PHP-FPM: `sudo systemctl restart php8.3-fpm`.
+Restart PHP-FPM and verify it is running:
+```bash
+sudo systemctl enable --now php8.3-fpm nginx mysql supervisor
+sudo systemctl restart php8.3-fpm
+```
 
 ---
 
-## 3. MySQL 8.0 Database & Scoped User
+## 3. MySQL 8.0 Database & Scoped Users
 
 ```bash
 sudo mysql_secure_installation
@@ -56,9 +74,17 @@ sudo mysql
 ```
 ```sql
 CREATE DATABASE social_media CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-CREATE USER 'framely_app'@'127.0.0.1' IDENTIFIED BY 'REPLACE_WITH_STRONG_PASSWORD';
+
+-- Application database user (least privilege on social_media only)
+CREATE USER 'framely_app'@'127.0.0.1' IDENTIFIED BY 'REPLACE_WITH_STRONG_APP_PASSWORD';
 GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX, REFERENCES, DROP
   ON social_media.* TO 'framely_app'@'127.0.0.1';
+
+-- Dedicated read-only backup user for backup-db.sh
+CREATE USER 'framely_backup'@'127.0.0.1' IDENTIFIED BY 'REPLACE_WITH_STRONG_BACKUP_PASSWORD';
+GRANT SELECT, LOCK TABLES, SHOW VIEW, EVENT, TRIGGER
+  ON social_media.* TO 'framely_backup'@'127.0.0.1';
+
 FLUSH PRIVILEGES;
 ```
 
@@ -77,58 +103,98 @@ npm ci && npm run build
 
 cp .env.production.example .env
 php artisan key:generate
-# Edit .env with your domain, DB_USERNAME/DB_PASSWORD, and SMTP credentials
+# Edit .env with your live domain (APP_URL), DB_USERNAME=framely_app, DB_PASSWORD, and SMTP settings
 ```
 
-Set strict permissions and initialize storage & database:
+Initialize storage, migrations, and caches, then lock down ownership and permissions for `www-data`:
 ```bash
-sudo chown -R www-data:www-data storage bootstrap/cache
-sudo chmod -R 775 storage bootstrap/cache
-sudo chmod 640 .env && sudo chgrp www-data .env
-
 php artisan storage:link
 php artisan migrate --force
 php artisan config:cache
 php artisan route:cache
 php artisan view:cache
 php artisan event:cache
+
+chmod +x deployment/scripts/deploy.sh deployment/scripts/backup-db.sh
+sudo chown -R www-data:www-data storage bootstrap/cache
+sudo chmod -R 775 storage bootstrap/cache
+sudo chmod 640 .env && sudo chgrp www-data .env
 ```
 
 ---
 
 ## 5. SSL (Let's Encrypt) & Nginx Activation
 
-1. Copy `deployment/nginx/framely-production.conf` to `/etc/nginx/sites-available/framely` and replace `example.com` with your domain.
-2. Temporarily comment out the `443` server block (or issue cert via standalone/webroot), run:
-   ```bash
-   sudo ln -s /etc/nginx/sites-available/framely /etc/nginx/sites-enabled/framely
-   sudo rm -f /etc/nginx/sites-enabled/default
-   sudo certbot --nginx -d example.com -d www.example.com
-   sudo nginx -t && sudo systemctl reload nginx
-   ```
-3. Configure UFW Firewall:
+1. Ensure your domain's DNS `A`/`AAAA` records point to this server and open the firewall first:
    ```bash
    sudo ufw allow OpenSSH
    sudo ufw allow 'Nginx Full'
    sudo ufw enable
+   ```
+2. **Bootstrap HTTP first** so Certbot can validate `/.well-known/acme-challenge/` before TLS certificate files exist:
+   ```bash
+   sudo tee /etc/nginx/sites-available/framely-bootstrap >/dev/null <<'EOF'
+   server {
+       listen 80;
+       listen [::]:80;
+       server_name example.com www.example.com;
+       root /var/www/framely/public;
+
+       location ^~ /.well-known/acme-challenge/ {
+           allow all;
+       }
+   }
+   EOF
+   sudo rm -f /etc/nginx/sites-enabled/default
+   sudo ln -s /etc/nginx/sites-available/framely-bootstrap /etc/nginx/sites-enabled/framely-bootstrap
+   sudo nginx -t && sudo systemctl reload nginx
+
+   sudo certbot certonly --webroot -w /var/www/framely/public -d example.com -d www.example.com
+   ```
+3. **Activate the full production HTTPS config**:
+   - Copy `deployment/nginx/framely-production.conf` to `/etc/nginx/sites-available/framely` and replace `example.com` with your real domain.
+   - Switch the enabled site and reload Nginx:
+   ```bash
+   sudo rm -f /etc/nginx/sites-enabled/framely-bootstrap
+   sudo ln -s /etc/nginx/sites-available/framely /etc/nginx/sites-enabled/framely
+   sudo nginx -t && sudo systemctl reload nginx
+   sudo certbot renew --dry-run
    ```
 
 ---
 
 ## 6. Isolated Adminer Access (Never Public)
 
-1. Place `adminer.php` in `/var/www/adminer/adminer.php` (never inside `/var/www/framely/public`).
-2. Create HTTP Basic Auth credentials: `sudo apt install -y apache2-utils && sudo htpasswd -c /etc/nginx/.adminer_htpasswd dbadmin`.
-3. Enable `deployment/nginx/adminer-restricted.conf` in `/etc/nginx/sites-enabled/adminer-local`.
+1. Install Adminer outside `/var/www/framely`:
+   ```bash
+   sudo mkdir -p /var/www/adminer
+   # Download official adminer.php into /var/www/adminer/adminer.php
+   sudo chown -R www-data:www-data /var/www/adminer
+   ```
+2. Create HTTP Basic Auth credentials readable by Nginx (`www-data`):
+   ```bash
+   sudo apt install -y apache2-utils
+   sudo htpasswd -c /etc/nginx/.adminer_htpasswd dbadmin
+   sudo chown root:www-data /etc/nginx/.adminer_htpasswd
+   sudo chmod 640 /etc/nginx/.adminer_htpasswd
+   ```
+3. Enable `deployment/nginx/adminer-restricted.conf`:
+   ```bash
+   sudo cp deployment/nginx/adminer-restricted.conf /etc/nginx/sites-available/adminer-local
+   sudo ln -s /etc/nginx/sites-available/adminer-local /etc/nginx/sites-enabled/adminer-local
+   sudo nginx -t && sudo systemctl reload nginx
+   ```
 4. Connect from your workstation exclusively via SSH tunnel:
    ```bash
    ssh -N -L 8443:127.0.0.1:8443 deploy@your-server-ip
    ```
+   Then open `http://127.0.0.1:8443` locally.
 
 ---
 
 ## 7. Queue Worker, Scheduler & Automated Backups
 
+Enable Supervisor queue workers:
 ```bash
 sudo cp deployment/supervisor/framely-worker.conf /etc/supervisor/conf.d/
 sudo supervisorctl reread && sudo supervisorctl update && sudo supervisorctl start framely-worker:*
@@ -139,7 +205,7 @@ Add Laravel Scheduler (`* * * * *`) under `www-data` crontab (`sudo crontab -u w
 * * * * * cd /var/www/framely && php artisan schedule:run >> /dev/null 2>&1
 ```
 
-Add daily MySQL backups (`02:30 AM`) under root crontab (`sudo crontab -e`) using `/root/.my.cnf` (`chmod 600`):
+Configure `/root/.my.cnf` (`chmod 600`) with `framely_backup` credentials and schedule daily MySQL backups (`02:30 AM`) under root crontab (`sudo crontab -e`):
 ```cron
 30 2 * * * /var/www/framely/deployment/scripts/backup-db.sh >> /var/log/framely-backup.log 2>&1
 ```
@@ -156,4 +222,5 @@ Add daily MySQL backups (`02:30 AM`) under root crontab (`sudo crontab -e`) usin
   - `curl -I https://example.com/up` → `200 OK`
   - `curl -I http://example.com/` → `301 Moved Permanently` to `https://`
   - `curl -I https://example.com/.env` → `403` / `404`
-  - Test registration, email verification, avatar/post upload, and `php artisan queue:work` thumbnails in a real browser against the live domain.
+  - `curl -I https://example.com/composer.json` → `403` / `404`
+  - Test registration, email verification, avatar/post upload, and background thumbnail generation (`post_media.thumbnail_path`) in a real browser against the live HTTPS domain.

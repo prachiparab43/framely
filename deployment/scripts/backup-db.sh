@@ -17,7 +17,7 @@ OUT_FILE="${BACKUP_DIR}/${DB_NAME}_${TIMESTAMP}.sql.gz"
 mkdir -p "${BACKUP_DIR}"
 chmod 700 "${BACKUP_DIR}"
 
-mysqldump --single-transaction --routines --triggers --quick "${DB_NAME}" | gzip -9 > "${OUT_FILE}"
+mysqldump --single-transaction --routines --triggers --quick --no-tablespaces "${DB_NAME}" | gzip -9 > "${OUT_FILE}"
 chmod 600 "${OUT_FILE}"
 
 # Remove backups older than RETENTION_DAYS
