@@ -25,12 +25,12 @@
             </div>
         </a>
 
-        @if(auth()->id() === $post->user_id)
-            <div class="dropdown">
-                <button class="btn btn-sm btn-link text-muted p-1" type="button" data-bs-toggle="dropdown" aria-label="Post actions">
-                    <i class="bi bi-three-dots"></i>
-                </button>
-                <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+        <div class="dropdown">
+            <button class="btn btn-sm btn-link text-muted p-1" type="button" data-bs-toggle="dropdown" aria-label="Post actions">
+                <i class="bi bi-three-dots"></i>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                @if(auth()->id() === $post->user_id)
                     <li>
                         <a class="dropdown-item" href="{{ route('posts.edit', $post) }}">
                             <i class="bi bi-pencil me-2"></i>Edit Post
@@ -45,9 +45,22 @@
                             </button>
                         </form>
                     </li>
-                </ul>
-            </div>
-        @endif
+                @else
+                    <li>
+                        <button
+                            type="button"
+                            class="dropdown-item text-danger js-report-trigger"
+                            data-bs-toggle="modal"
+                            data-bs-target="#reportModal"
+                            data-report-type="post"
+                            data-report-id="{{ $post->id }}"
+                        >
+                            <i class="bi bi-flag me-2"></i>Report Post
+                        </button>
+                    </li>
+                @endif
+            </ul>
+        </div>
     </div>
 
     {{-- Media Carousel / Single Media --}}

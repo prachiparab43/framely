@@ -51,6 +51,39 @@
                             Follow
                         @endif
                     </button>
+
+                    <form method="POST" action="{{ route('messages.start', $profileUser) }}">
+                        @csrf
+                        <button type="submit" class="btn btn-outline-secondary btn-sm">Message</button>
+                    </form>
+
+                    <div class="dropdown">
+                        <button class="btn btn-outline-secondary btn-sm" type="button" data-bs-toggle="dropdown" aria-label="More user actions">
+                            <i class="bi bi-three-dots"></i>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                            <li>
+                                <button
+                                    type="button"
+                                    class="dropdown-item js-report-trigger"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#reportModal"
+                                    data-report-type="user"
+                                    data-report-id="{{ $profileUser->id }}"
+                                >
+                                    <i class="bi bi-flag me-2"></i>Report User
+                                </button>
+                            </li>
+                            <li>
+                                <form method="POST" action="{{ route('blocks.store', $profileUser) }}" onsubmit="return confirm('Block {{ '@' . $profileUser->username }}?');">
+                                    @csrf
+                                    <button type="submit" class="dropdown-item text-danger">
+                                        <i class="bi bi-slash-circle me-2"></i>Block User
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
                 @endif
             </div>
 

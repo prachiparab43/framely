@@ -46,7 +46,7 @@
                         {{ ($unreadNotificationsCount ?? 0) > 99 ? '99+' : ($unreadNotificationsCount ?? 0) }}
                     </span>
                 </a>
-                <a href="{{ route('home') }}#messages-upcoming" class="framely-nav-link text-muted">
+                <a href="{{ route('messages.index') }}" class="framely-nav-link {{ request()->routeIs('messages.*') ? 'active' : '' }}">
                     <i class="bi bi-chat-dots"></i>
                     <span>Messages</span>
                 </a>
@@ -61,6 +61,10 @@
                 <a href="{{ route('profile.show', $authUser) }}" class="framely-nav-link {{ request()->routeIs('profile.*') ? 'active' : '' }}">
                     <i class="bi bi-person-circle"></i>
                     <span>Profile</span>
+                </a>
+                <a href="{{ route('settings.index') }}" class="framely-nav-link {{ request()->routeIs('settings.*') ? 'active' : '' }}">
+                    <i class="bi bi-gear"></i>
+                    <span>Settings</span>
                 </a>
             </nav>
         </div>
@@ -98,10 +102,15 @@
             </svg>
             <span>Framely</span>
         </a>
-        <form method="POST" action="{{ route('logout') }}">
-            @csrf
-            <button type="submit" class="btn btn-sm btn-outline-secondary">Log Out</button>
-        </form>
+        <div class="d-flex align-items-center gap-2">
+            <a href="{{ route('settings.index') }}" class="btn btn-sm btn-outline-secondary" aria-label="Settings">
+                <i class="bi bi-gear"></i>
+            </a>
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+                <button type="submit" class="btn btn-sm btn-outline-secondary">Log Out</button>
+            </form>
+        </div>
     </header>
 
     {{-- Main Workspace --}}
@@ -134,10 +143,12 @@
                     {{ ($unreadNotificationsCount ?? 0) > 99 ? '99+' : ($unreadNotificationsCount ?? 0) }}
                 </span>
             </a>
-            <a href="{{ route('home') }}#messages-upcoming" class="text-muted fs-5"><i class="bi bi-chat-dots"></i></a>
+            <a href="{{ route('messages.index') }}" class="text-dark fs-5"><i class="bi bi-chat-dots"></i></a>
             <a href="{{ route('profile.show', $authUser) }}" class="text-dark fs-5"><i class="bi bi-person-circle"></i></a>
         </div>
     </nav>
+
+    @include('partials.report-modal')
 @else
     <header class="bg-white border-bottom py-3">
         <div class="container d-flex align-items-center justify-content-between">
