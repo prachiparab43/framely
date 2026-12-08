@@ -47,6 +47,10 @@
                     <i class="bi bi-chat-dots"></i>
                     <span>Messages</span>
                 </a>
+                <a href="{{ route('posts.create') }}" class="framely-nav-link {{ request()->routeIs('posts.create') ? 'active' : '' }}">
+                    <i class="bi bi-plus-square"></i>
+                    <span>Create</span>
+                </a>
                 <a href="{{ route('profile.show', $authUser) }}" class="framely-nav-link {{ request()->routeIs('profile.*') ? 'active' : '' }}">
                     <i class="bi bi-person-circle"></i>
                     <span>Profile</span>
@@ -116,6 +120,7 @@
             <a href="{{ route('home') }}" class="text-dark fs-5"><i class="bi bi-house-door-fill"></i></a>
             <a href="{{ route('home') }}#search-upcoming" class="text-muted fs-5"><i class="bi bi-search"></i></a>
             <a href="{{ route('home') }}#explore-upcoming" class="text-muted fs-5"><i class="bi bi-compass"></i></a>
+            <a href="{{ route('posts.create') }}" class="text-primary fs-5"><i class="bi bi-plus-square"></i></a>
             <a href="{{ route('home') }}#notifications-upcoming" class="text-muted fs-5"><i class="bi bi-bell"></i></a>
             <a href="{{ route('home') }}#messages-upcoming" class="text-muted fs-5"><i class="bi bi-chat-dots"></i></a>
             <a href="{{ route('profile.show', $authUser) }}" class="text-dark fs-5"><i class="bi bi-person-circle"></i></a>

@@ -3,43 +3,126 @@
 @section('title', 'Home — Framely')
 
 @section('content')
-<div class="framely-card p-4 mb-4">
-    <div class="d-flex align-items-center gap-3 mb-3">
-        @if($user->profile?->avatar_path)
-            <img src="{{ asset('storage/' . $user->profile->avatar_path) }}" alt="{{ $user->name }}" class="rounded-circle object-fit-cover border" style="width: 52px; height: 52px;">
-        @else
-            <span class="framely-avatar-fallback" style="width: 52px; height: 52px; font-size: 1.2rem;">
-                {{ strtoupper(substr($user->name, 0, 1)) }}
-            </span>
-        @endif
-        <div class="flex-grow-1">
-            <h1 class="h5 fw-bold mb-0">Welcome to Framely, {{ $user->name }}</h1>
-            <div class="text-muted small">&#64;{{ $user->username }} &middot; Verified Account</div>
+{{-- Top Stories Bar (populated with active 24h stories in Phase 8) --}}
+<section class="framely-card p-3 mb-4" aria-label="Stories">
+    <div class="d-flex align-items-center justify-content-between">
+        <div class="d-flex align-items-center gap-3 overflow-auto">
+            <div class="text-center flex-shrink-0">
+                <div class="rounded-circle border border-2 border-primary d-flex align-items-center justify-content-center mx-auto mb-1" style="width: 56px; height: 56px;">
+                    @if($user->profile?->avatar_path)
+                        <img src="{{ asset('storage/' . $user->profile->avatar_path) }}" alt="{{ $user->name }}" class="rounded-circle object-fit-cover" style="width: 48px; height: 48px;">
+                    @else
+                        <span class="framely-avatar-fallback" style="width: 48px; height: 48px;">{{ strtoupper(substr($user->name, 0, 1)) }}</span>
+                    @endif
+                </div>
+                <div class="text-truncate" style="max-width: 68px; font-size: 0.72rem;">Your Story</div>
+            </div>
+            <div class="text-muted small">24-hour stories bar ready for Phase 8.</div>
         </div>
-        <a href="{{ route('profile.show', $user) }}" class="btn btn-outline-primary btn-sm">View Profile</a>
+        <a href="{{ route('posts.create') }}" class="btn btn-framely btn-sm flex-shrink-0">
+            <i class="bi bi-plus-lg me-1"></i>New Post
+        </a>
     </div>
+</section>
 
-    <p class="text-muted small mb-0">
-        Your authentication session and user profile record (ID #{{ $user->profile?->id ?? 'pending' }}) are active.
-        Upcoming modules will add profile editing, posts &amp; media feeds, likes/comments, stories, search, notifications, and messaging here.
-    </p>
+{{-- Central Chronological Feed --}}
+<div id="feed-posts-container">
+    @forelse($posts as $post)
+        @include('partials.post-card', ['post' => $post])
+    @empty
+        <div class="framely-card p-5 text-center">
+            <div class="fs-1 text-muted mb-2"><i class="bi bi-images"></i></div>
+            <h2 class="h5 fw-bold mb-1">Your feed is quiet</h2>
+            <p class="text-muted small mb-3">Create your first post or follow creators to see photos and videos here.</p>
+            <a href="{{ route('posts.create') }}" class="btn btn-framely">Create First Post</a>
+        </div>
+    @endforelse
 </div>
+
+@if($posts->hasMorePages())
+    <div class="text-center my-4" id="feed-pagination-wrapper">
+        <button
+            type="button"
+            id="load-more-posts-btn"
+            class="btn btn-outline-primary px-4"
+            data-next-page="{{ $posts->currentPage() + 1 }}"
+            data-feed-url="{{ route('home') }}"
+        >
+            Load More Posts
+        </button>
+    </div>
+@endif
+
+<script>
+document.getElementById('load-more-posts-btn')?.addEventListener('click', async function () {
+    const btn = this;
+    const nextPage = btn.dataset.nextPage;
+    const baseUrl = btn.dataset.feedUrl;
+    if (!nextPage || !window.framelyFetch) return;
+
+    btn.disabled = true;
+    btn.textContent = 'Loading...';
+
+    try {
+        const data = await window.framelyFetch(`${baseUrl}?page=${encodeURIComponent(nextPage)}`);
+        const container = document.getElementById('feed-posts-container');
+        if (container && data.html) {
+            container.insertAdjacentHTML('beforeend', data.html);
+        }
+        if (data.has_more && data.next_page) {
+            btn.dataset.nextPage = data.next_page;
+            btn.disabled = false;
+            btn.textContent = 'Load More Posts';
+        } else {
+            document.getElementById('feed-pagination-wrapper')?.remove();
+        }
+    } catch (error) {
+        btn.disabled = false;
+        btn.textContent = 'Load More Posts';
+    }
+});
+</script>
 @endsection
 
 @section('right_panel')
+<div class="framely-card p-4 mb-4">
+    <a href="{{ route('profile.show', $user) }}" class="d-flex align-items-center gap-3 text-decoration-none text-dark mb-3">
+        @if($user->profile?->avatar_path)
+            <img src="{{ asset('storage/' . $user->profile->avatar_path) }}" alt="{{ $user->name }}" class="rounded-circle object-fit-cover border" style="width: 48px; height: 48px;">
+        @else
+            <span class="framely-avatar-fallback" style="width: 48px; height: 48px;">{{ strtoupper(substr($user->name, 0, 1)) }}</span>
+        @endif
+        <div class="overflow-hidden">
+            <div class="fw-bold text-truncate">{{ '@' . $user->username }}</div>
+            <div class="text-muted small text-truncate">{{ $user->name }}</div>
+        </div>
+    </a>
+    <div class="d-flex justify-content-between small text-muted">
+        <span><strong class="text-dark">{{ $user->profile?->posts_count ?? 0 }}</strong> posts</span>
+        <span><strong class="text-dark">{{ $user->profile?->followers_count ?? 0 }}</strong> followers</span>
+        <span><strong class="text-dark">{{ $user->profile?->following_count ?? 0 }}</strong> following</span>
+    </div>
+</div>
+
 <div class="framely-card p-4">
-    <h2 class="h6 fw-bold mb-3">Account Summary</h2>
-    <div class="d-flex justify-content-between small mb-2">
-        <span class="text-muted">Followers</span>
-        <span class="fw-semibold">{{ $user->profile?->followers_count ?? 0 }}</span>
-    </div>
-    <div class="d-flex justify-content-between small mb-2">
-        <span class="text-muted">Following</span>
-        <span class="fw-semibold">{{ $user->profile?->following_count ?? 0 }}</span>
-    </div>
-    <div class="d-flex justify-content-between small">
-        <span class="text-muted">Privacy</span>
-        <span class="fw-semibold">{{ ($user->profile?->is_private ?? false) ? 'Private' : 'Public' }}</span>
-    </div>
+    <h2 class="h6 fw-bold mb-3">Suggested Accounts</h2>
+    @forelse($suggestedUsers as $suggested)
+        <div class="d-flex align-items-center justify-content-between gap-2 mb-3 last:mb-0">
+            <a href="{{ route('profile.show', $suggested) }}" class="d-flex align-items-center gap-2 text-decoration-none text-dark overflow-hidden">
+                @if($suggested->profile?->avatar_path)
+                    <img src="{{ asset('storage/' . $suggested->profile->avatar_path) }}" alt="{{ $suggested->name }}" class="rounded-circle object-fit-cover border" style="width: 36px; height: 36px;">
+                @else
+                    <span class="framely-avatar-fallback" style="width: 36px; height: 36px; font-size: 0.85rem;">{{ strtoupper(substr($suggested->name, 0, 1)) }}</span>
+                @endif
+                <div class="overflow-hidden">
+                    <div class="fw-semibold small text-truncate">{{ '@' . $suggested->username }}</div>
+                    <div class="text-muted text-truncate" style="font-size: 0.75rem;">{{ $suggested->name }}</div>
+                </div>
+            </a>
+            <a href="{{ route('profile.show', $suggested) }}" class="btn btn-sm btn-outline-primary flex-shrink-0">View</a>
+        </div>
+    @empty
+        <p class="text-muted small mb-0">No new suggestions right now.</p>
+    @endforelse
 </div>
 @endsection

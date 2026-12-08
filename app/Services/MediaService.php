@@ -9,6 +9,14 @@ use Illuminate\Validation\ValidationException;
 
 class MediaService
 {
+    private const IMAGE_TYPES = [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP];
+
+    private const ALLOWED_VIDEO_MIMES = [
+        'video/mp4' => 'mp4',
+        'video/webm' => 'webm',
+        'video/quicktime' => 'mov',
+    ];
+
     /**
      * Validate, center-crop/resize (400x400), strip EXIF metadata, and store an avatar.
      */
@@ -17,7 +25,7 @@ class MediaService
         $realPath = $file->getRealPath();
         $imageInfo = $realPath ? @getimagesize($realPath) : false;
 
-        if ($imageInfo === false || ! in_array($imageInfo[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP], true)) {
+        if ($imageInfo === false || ! in_array($imageInfo[2], self::IMAGE_TYPES, true)) {
             throw ValidationException::withMessages([
                 'avatar' => 'The uploaded file is not a valid JPG, PNG, or WebP image.',
             ]);
@@ -79,6 +87,111 @@ class MediaService
         $this->deletePublicFile($previousPath);
 
         return $relativePath;
+    }
+
+    /**
+     * Validate and store a post image or video, returning normalized metadata.
+     *
+     * @return array{media_type: string, file_path: string, mime_type: string, file_size: int, width: ?int, height: ?int}
+     */
+    public function storePostMedia(UploadedFile $file, string $errorKey = 'media'): array
+    {
+        $realPath = $file->getRealPath();
+        $detectedMime = $realPath ? (mime_content_type($realPath) ?: $file->getMimeType()) : $file->getMimeType();
+
+        if (is_string($detectedMime) && isset(self::ALLOWED_VIDEO_MIMES[$detectedMime])) {
+            if ($file->getSize() > 35 * 1024 * 1024) {
+                throw ValidationException::withMessages([
+                    $errorKey => 'Videos must not exceed 35 MB.',
+                ]);
+            }
+
+            $ext = self::ALLOWED_VIDEO_MIMES[$detectedMime];
+            $filename = Str::uuid().'.'.$ext;
+            Storage::disk('public')->putFileAs('posts/videos', $file, $filename);
+
+            return [
+                'media_type' => 'video',
+                'file_path' => 'posts/videos/'.$filename,
+                'mime_type' => $detectedMime,
+                'file_size' => (int) $file->getSize(),
+                'width' => null,
+                'height' => null,
+            ];
+        }
+
+        $imageInfo = $realPath ? @getimagesize($realPath) : false;
+        if ($imageInfo === false || ! in_array($imageInfo[2], self::IMAGE_TYPES, true)) {
+            throw ValidationException::withMessages([
+                $errorKey => 'Each media item must be a valid JPG, PNG, WebP image or MP4/WebM/MOV video.',
+            ]);
+        }
+
+        if ($file->getSize() > 10 * 1024 * 1024) {
+            throw ValidationException::withMessages([
+                $errorKey => 'Images must not exceed 10 MB.',
+            ]);
+        }
+
+        $disk = Storage::disk('public');
+        $relativePath = 'posts/images/'.Str::uuid().'.jpg';
+        $width = (int) $imageInfo[0];
+        $height = (int) $imageInfo[1];
+        $fileSize = (int) $file->getSize();
+
+        $rawBytes = @file_get_contents($realPath);
+        $source = ($rawBytes !== false && function_exists('imagecreatefromstring'))
+            ? @imagecreatefromstring($rawBytes)
+            : false;
+
+        if ($source !== false) {
+            $maxDim = 1440;
+            $srcW = imagesx($source);
+            $srcH = imagesy($source);
+
+            if ($srcW > $maxDim || $srcH > $maxDim) {
+                $scale = min($maxDim / $srcW, $maxDim / $srcH);
+                $width = max(1, (int) round($srcW * $scale));
+                $height = max(1, (int) round($srcH * $scale));
+            } else {
+                $width = $srcW;
+                $height = $srcH;
+            }
+
+            $canvas = imagecreatetruecolor($width, $height);
+            $white = imagecolorallocate($canvas, 255, 255, 255);
+            imagefill($canvas, 0, 0, $white);
+            imagecopyresampled($canvas, $source, 0, 0, 0, 0, $width, $height, $srcW, $srcH);
+
+            ob_start();
+            imagejpeg($canvas, null, 85);
+            $encoded = ob_get_clean();
+
+            imagedestroy($source);
+            imagedestroy($canvas);
+
+            if ($encoded === false) {
+                throw ValidationException::withMessages([
+                    $errorKey => 'Unable to process uploaded post image.',
+                ]);
+            }
+
+            $disk->put($relativePath, $encoded);
+            $fileSize = strlen($encoded);
+        } else {
+            $ext = $file->guessExtension() ?: 'jpg';
+            $relativePath = 'posts/images/'.Str::uuid().'.'.$ext;
+            $disk->putFileAs('posts/images', $file, basename($relativePath));
+        }
+
+        return [
+            'media_type' => 'image',
+            'file_path' => $relativePath,
+            'mime_type' => 'image/jpeg',
+            'file_size' => $fileSize,
+            'width' => $width,
+            'height' => $height,
+        ];
     }
 
     /**

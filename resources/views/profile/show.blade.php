@@ -84,7 +84,12 @@
                 $firstMedia = $post->media->first();
             @endphp
             <div class="col-6 col-md-4">
-                <div class="framely-card overflow-hidden position-relative ratio ratio-1x1">
+                <a href="{{ route('posts.show', $post) }}" class="d-block framely-card overflow-hidden position-relative ratio ratio-1x1 text-decoration-none">
+                    @if($post->media->count() > 1)
+                        <span class="position-absolute top-0 end-0 m-2 badge bg-dark bg-opacity-75 z-1">
+                            <i class="bi bi-layers"></i>
+                        </span>
+                    @endif
                     @if($firstMedia && $firstMedia->media_type === 'image')
                         <img
                             src="{{ asset('storage/' . $firstMedia->file_path) }}"
@@ -101,7 +106,7 @@
                             {{ \Illuminate\Support\Str::limit($post->caption, 80) }}
                         </div>
                     @endif
-                </div>
+                </a>
             </div>
         @endforeach
     </div>
