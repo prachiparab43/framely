@@ -29,6 +29,8 @@ class SecurityHeadersMiddleware
             ."font-src 'self' data:; "
             ."connect-src 'self'; "
             ."frame-ancestors 'self'; "
+            ."base-uri 'self'; "
+            ."object-src 'none'; "
             ."form-action 'self';"
         );
 

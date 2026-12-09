@@ -6,6 +6,7 @@ use App\Models\Block;
 use App\Models\Comment;
 use App\Models\Conversation;
 use App\Models\Follow;
+use App\Models\FollowRequest;
 use App\Models\Notification;
 use App\Models\Post;
 use App\Models\PostMedia;
@@ -22,6 +23,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification as MailNotification;
 use Illuminate\Support\Facades\Storage;
+use Symfony\Component\Process\Process;
 use Tests\TestCase;
 
 class SecurityHardeningTest extends TestCase
@@ -39,6 +41,8 @@ class SecurityHardeningTest extends TestCase
 
         $csp = (string) $response->headers->get('Content-Security-Policy');
         $this->assertStringContainsString("script-src 'self'", $csp);
+        $this->assertStringContainsString("base-uri 'self'", $csp);
+        $this->assertStringContainsString("object-src 'none'", $csp);
         $this->assertStringNotContainsString("'unsafe-eval'", $csp);
     }
 
@@ -509,5 +513,77 @@ class SecurityHardeningTest extends TestCase
 
         $this->assertSame($knownStatus, $unknownStatus);
         MailNotification::assertSentTo($user, ResetPassword::class);
+    }
+
+    public function test_phase_c_route_rate_limits_protect_messaging_stories_and_follow_requests(): void
+    {
+        $actor = User::factory()->create(['username' => 'throttle_actor']);
+        Profile::factory()->create(['user_id' => $actor->id]);
+
+        $peer = User::factory()->create(['username' => 'throttle_peer']);
+        Profile::factory()->create(['user_id' => $peer->id]);
+
+        // messages.start throttle:30,1
+        for ($i = 0; $i < 30; $i++) {
+            $this->actingAs($actor)->post(route('messages.start', $peer))->assertRedirect();
+        }
+        $this->actingAs($actor)->post(route('messages.start', $peer))->assertStatus(429);
+
+        // messages.poll throttle:60,1
+        $conversation = Conversation::firstOrFail();
+        for ($i = 0; $i < 60; $i++) {
+            $this->actingAs($actor)->getJson(route('messages.poll', $conversation))->assertStatus(200);
+        }
+        $this->actingAs($actor)->getJson(route('messages.poll', $conversation))->assertStatus(429);
+
+        // stories.view throttle:60,1
+        $story = Story::factory()->create(['user_id' => $peer->id]);
+        for ($i = 0; $i < 60; $i++) {
+            $this->actingAs($actor)->postJson(route('stories.view', $story))->assertStatus(200);
+        }
+        $this->actingAs($actor)->postJson(route('stories.view', $story))->assertStatus(429);
+
+        // follow-requests.accept throttle:30,1
+        $followRequest = FollowRequest::create([
+            'requester_id' => $actor->id,
+            'target_id' => $peer->id,
+            'status' => 'pending',
+        ]);
+        for ($i = 0; $i < 30; $i++) {
+            $this->actingAs($peer)->postJson(route('follow-requests.accept', $followRequest))->assertStatus(200);
+        }
+        $this->actingAs($peer)->postJson(route('follow-requests.accept', $followRequest))->assertStatus(429);
+    }
+
+    public function test_session_config_defaults_to_encrypted_and_secure_cookies_in_production(): void
+    {
+        // In testing/local env (without explicit overrides), defaults remain false for HTTP local dev/tests
+        $testingConfig = require config_path('session.php');
+        $this->assertFalse((bool) $testingConfig['encrypt']);
+        $this->assertFalse((bool) $testingConfig['secure']);
+
+        // Evaluate config/session.php in a clean isolated PHP process with APP_ENV=production
+        // and no .env SESSION_* overrides (only Foundation\Application container bound for storage_path()).
+        $basePath = var_export(base_path(), true);
+        $sessionPath = var_export(config_path('session.php'), true);
+        $autoloadPath = var_export(base_path('vendor/autoload.php'), true);
+        $script = "require {$autoloadPath}; new Illuminate\\Foundation\\Application({$basePath}); \$c = require {$sessionPath}; echo json_encode(['encrypt' => \$c['encrypt'], 'secure' => \$c['secure']]);";
+
+        $process = new Process(
+            [PHP_BINARY, '-r', $script],
+            base_path(),
+            [
+                'APP_ENV' => 'production',
+                'SESSION_ENCRYPT' => false,
+                'SESSION_SECURE_COOKIE' => false,
+                'SYSTEMROOT' => getenv('SYSTEMROOT') ?: 'C:\\Windows',
+            ]
+        );
+        $process->mustRun();
+
+        $prodConfig = json_decode($process->getOutput(), true);
+        $this->assertIsArray($prodConfig);
+        $this->assertTrue($prodConfig['encrypt']);
+        $this->assertTrue($prodConfig['secure']);
     }
 }

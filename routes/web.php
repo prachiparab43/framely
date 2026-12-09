@@ -69,8 +69,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('/u/{user:username}', [ProfileController::class, 'show'])->name('profile.show');
     Route::post('/u/{user:username}/follow', [FollowController::class, 'toggle'])->middleware('throttle:30,1')->name('follow.toggle');
-    Route::post('/follow-requests/{followRequest}/accept', [FollowController::class, 'accept'])->name('follow-requests.accept');
-    Route::post('/follow-requests/{followRequest}/decline', [FollowController::class, 'decline'])->name('follow-requests.decline');
+    Route::post('/follow-requests/{followRequest}/accept', [FollowController::class, 'accept'])->middleware('throttle:30,1,follow_requests')->name('follow-requests.accept');
+    Route::post('/follow-requests/{followRequest}/decline', [FollowController::class, 'decline'])->middleware('throttle:30,1,follow_requests')->name('follow-requests.decline');
 
     Route::get('/profile/edit', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
@@ -93,7 +93,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/stories/create', [StoryController::class, 'create'])->name('stories.create');
     Route::post('/stories', [StoryController::class, 'store'])->middleware('throttle:20,1')->name('stories.store');
     Route::get('/stories/{user:username}', [StoryController::class, 'show'])->name('stories.show');
-    Route::post('/stories/{story}/view', [StoryController::class, 'recordView'])->name('stories.view');
+    Route::post('/stories/{story}/view', [StoryController::class, 'recordView'])->middleware('throttle:60,1,stories_view')->name('stories.view');
     Route::delete('/stories/{story}', [StoryController::class, 'destroy'])->name('stories.destroy');
 
     Route::get('/media/posts/{postMedia}', [MediaController::class, 'postMedia'])->name('media.post');
@@ -104,10 +104,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/notifications/read-all', [NotificationController::class, 'markAllRead'])->name('notifications.read-all');
 
     Route::get('/messages', [MessageController::class, 'index'])->name('messages.index');
-    Route::post('/messages/with/{user:username}', [MessageController::class, 'startWithUser'])->name('messages.start');
+    Route::post('/messages/with/{user:username}', [MessageController::class, 'startWithUser'])->middleware('throttle:30,1,messages_start')->name('messages.start');
     Route::get('/messages/{conversation}', [MessageController::class, 'index'])->name('messages.show');
     Route::post('/messages/{conversation}', [MessageController::class, 'store'])->middleware('throttle:60,1')->name('messages.store');
-    Route::get('/messages/{conversation}/poll', [MessageController::class, 'poll'])->name('messages.poll');
+    Route::get('/messages/{conversation}/poll', [MessageController::class, 'poll'])->middleware('throttle:60,1,messages_poll')->name('messages.poll');
 
     Route::get('/settings', [SettingsController::class, 'index'])->name('settings.index');
     Route::put('/settings/password', [SettingsController::class, 'updatePassword'])->middleware('throttle:10,1')->name('settings.password');
