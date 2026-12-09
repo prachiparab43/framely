@@ -18,18 +18,7 @@
     <aside class="framely-sidebar d-none d-lg-flex flex-column justify-content-between">
         <div>
             <a href="{{ route('home') }}" class="framely-brand d-inline-flex align-items-center gap-2 fs-4 mb-4 px-2">
-                <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-                    <defs>
-                        <linearGradient id="framelySidebarLogo" x1="2" y1="2" x2="26" y2="26" gradientUnits="userSpaceOnUse">
-                            <stop offset="0%" stop-color="#8B5CF6"/>
-                            <stop offset="55%" stop-color="#3B82F6"/>
-                            <stop offset="100%" stop-color="#06B6D4"/>
-                        </linearGradient>
-                    </defs>
-                    <rect x="2" y="2" width="24" height="24" rx="7" stroke="url(#framelySidebarLogo)" stroke-width="2.5"/>
-                    <path d="M9 14H19M14 9V19" stroke="#22D3EE" stroke-width="2.2" stroke-linecap="round"/>
-                    <circle cx="14" cy="14" r="3" fill="#8B5CF6"/>
-                </svg>
+                @include('partials.logo', ['size' => 30, 'gradId' => 'framelySidebarLogo'])
                 <span class="framely-brand-text">Framely</span>
             </a>
 
@@ -103,17 +92,7 @@
     {{-- Mobile Top Bar --}}
     <header class="d-lg-none framely-topbar sticky-top px-3 py-2 d-flex align-items-center justify-content-between">
         <a href="{{ route('home') }}" class="framely-brand d-inline-flex align-items-center gap-2 fs-5">
-            <svg width="24" height="24" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-                <defs>
-                    <linearGradient id="framelyMobileLogo" x1="2" y1="2" x2="26" y2="26" gradientUnits="userSpaceOnUse">
-                        <stop offset="0%" stop-color="#8B5CF6"/>
-                        <stop offset="55%" stop-color="#3B82F6"/>
-                        <stop offset="100%" stop-color="#06B6D4"/>
-                    </linearGradient>
-                </defs>
-                <rect x="2" y="2" width="24" height="24" rx="7" stroke="url(#framelyMobileLogo)" stroke-width="2.5"/>
-                <circle cx="14" cy="14" r="3.5" fill="#22D3EE"/>
-            </svg>
+            @include('partials.logo', ['size' => 26, 'gradId' => 'framelyMobileLogo'])
             <span class="framely-brand-text">Framely</span>
         </a>
         <div class="d-flex align-items-center gap-2">
@@ -167,18 +146,7 @@
     <header class="framely-topbar py-3 sticky-top">
         <div class="container d-flex align-items-center justify-content-between">
             <a href="{{ route('landing') }}" class="framely-brand d-inline-flex align-items-center gap-2 fs-4">
-                <svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-                    <defs>
-                        <linearGradient id="framelyGuestLogo" x1="2" y1="2" x2="26" y2="26" gradientUnits="userSpaceOnUse">
-                            <stop offset="0%" stop-color="#8B5CF6"/>
-                            <stop offset="55%" stop-color="#3B82F6"/>
-                            <stop offset="100%" stop-color="#06B6D4"/>
-                        </linearGradient>
-                    </defs>
-                    <rect x="2" y="2" width="24" height="24" rx="7" stroke="url(#framelyGuestLogo)" stroke-width="2.5"/>
-                    <path d="M9 14H19M14 9V19" stroke="#22D3EE" stroke-width="2.2" stroke-linecap="round"/>
-                    <circle cx="14" cy="14" r="3" fill="#8B5CF6"/>
-                </svg>
+                @include('partials.logo', ['size' => 28, 'gradId' => 'framelyGuestLogo'])
                 <span class="framely-brand-text">Framely</span>
             </a>
             <div class="d-flex align-items-center gap-2">
