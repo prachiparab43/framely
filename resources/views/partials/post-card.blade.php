@@ -1,7 +1,7 @@
-<article class="framely-card mb-4 overflow-hidden" data-post-id="{{ $post->id }}">
+<article class="framely-card framely-card-interactive mb-4 overflow-hidden" data-post-id="{{ $post->id }}">
     {{-- Post Header --}}
     <div class="d-flex align-items-center justify-content-between p-3">
-        <a href="{{ route('profile.show', $post->user) }}" class="d-flex align-items-center gap-2 text-decoration-none text-dark">
+        <a href="{{ route('profile.show', $post->user) }}" class="d-flex align-items-center gap-2 text-decoration-none text-reset">
             @if($post->user->profile?->avatar_path)
                 <img
                     src="{{ asset('storage/' . $post->user->profile->avatar_path) }}"
@@ -15,7 +15,7 @@
                 </span>
             @endif
             <div>
-                <div class="fw-semibold small lh-sm">&#64;{{ $post->user->username }}</div>
+                <div class="fw-semibold small lh-sm">{{ '@' . $post->user->username }}</div>
                 <div class="text-muted" style="font-size: 0.75rem;">
                     @if($post->location)
                         <span>{{ $post->location }}</span> &middot;
@@ -29,7 +29,7 @@
             <button class="btn btn-sm btn-link text-muted p-1" type="button" data-bs-toggle="dropdown" aria-label="Post actions">
                 <i class="bi bi-three-dots"></i>
             </button>
-            <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+            <ul class="dropdown-menu dropdown-menu-end">
                 @if(auth()->id() === $post->user_id)
                     <li>
                         <a class="dropdown-item" href="{{ route('posts.edit', $post) }}">
@@ -65,7 +65,7 @@
 
     {{-- Media Carousel / Single Media --}}
     @if($post->media->count() > 1)
-        <div id="postCarousel-{{ $post->id }}" class="carousel slide bg-black" data-bs-interval="false">
+        <div id="postCarousel-{{ $post->id }}" class="carousel slide bg-black bg-opacity-75" data-bs-interval="false">
             <div class="carousel-indicators">
                 @foreach($post->media as $idx => $item)
                     <button
@@ -108,7 +108,7 @@
         </div>
     @elseif($post->media->count() === 1)
         @php $item = $post->media->first(); @endphp
-        <div class="bg-black text-center">
+        <div class="bg-black bg-opacity-75 text-center">
             @if($item->media_type === 'video')
                 <video class="w-100" style="max-height: 560px; object-fit: contain;" controls preload="metadata">
                     <source src="{{ asset('storage/' . $item->file_path) }}" type="{{ $item->mime_type }}">
@@ -138,7 +138,7 @@
             <div class="d-flex align-items-center gap-3">
                 <button
                     type="button"
-                    class="btn btn-link p-0 text-dark text-decoration-none d-inline-flex align-items-center gap-1 js-like-btn"
+                    class="btn btn-link p-0 text-reset text-decoration-none d-inline-flex align-items-center gap-1 js-like-btn"
                     data-url="{{ route('posts.like', $post) }}"
                     aria-pressed="{{ $liked ? 'true' : 'false' }}"
                     aria-label="Like post"
@@ -147,36 +147,36 @@
                     <span class="small fw-semibold js-like-count">{{ $post->likes_count }}</span>
                 </button>
 
-                <a href="{{ route('posts.show', $post) }}#comments-section" class="text-dark text-decoration-none d-inline-flex align-items-center gap-1">
+                <a href="{{ route('posts.show', $post) }}#comments-section" class="text-reset text-decoration-none d-inline-flex align-items-center gap-1">
                     <i class="bi bi-chat fs-5"></i>
                     <span class="small fw-semibold js-comments-count">{{ $post->comments_count }}</span>
                 </a>
 
                 <button
                     type="button"
-                    class="btn btn-link p-0 text-dark text-decoration-none d-inline-flex align-items-center gap-1 js-share-btn"
+                    class="btn btn-link p-0 text-reset text-decoration-none d-inline-flex align-items-center gap-1 js-share-btn"
                     data-share-url="{{ route('posts.show', $post) }}"
                     aria-label="Share post"
                 >
                     <i class="bi bi-send fs-5"></i>
-                    <span class="small text-muted js-share-label"></span>
+                    <span class="small text-info js-share-label"></span>
                 </button>
             </div>
 
             <button
                 type="button"
-                class="btn btn-link p-0 text-dark text-decoration-none js-save-btn"
+                class="btn btn-link p-0 text-reset text-decoration-none js-save-btn"
                 data-url="{{ route('posts.save', $post) }}"
                 aria-pressed="{{ $saved ? 'true' : 'false' }}"
                 aria-label="Save post"
             >
-                <i class="bi {{ $saved ? 'bi-bookmark-fill text-primary' : 'bi-bookmark' }} fs-5"></i>
+                <i class="bi {{ $saved ? 'bi-bookmark-fill text-info' : 'bi-bookmark' }} fs-5"></i>
             </button>
         </div>
 
         @if($post->caption)
             <p class="mb-2 small" style="white-space: pre-line;">
-                <a href="{{ route('profile.show', $post->user) }}" class="fw-semibold text-dark text-decoration-none me-1">{{ '@' . $post->user->username }}</a>
+                <a href="{{ route('profile.show', $post->user) }}" class="fw-semibold text-reset text-decoration-none me-1">{{ '@' . $post->user->username }}</a>
                 {{ $post->caption }}
             </p>
         @endif
@@ -184,7 +184,7 @@
         @if($post->hashtags->isNotEmpty())
             <div class="d-flex flex-wrap gap-1">
                 @foreach($post->hashtags as $tag)
-                    <a href="{{ route('explore.hashtag', $tag->name) }}" class="badge bg-primary-subtle text-primary fw-normal text-decoration-none">#{{ $tag->name }}</a>
+                    <a href="{{ route('explore.hashtag', $tag->name) }}" class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25 fw-normal text-decoration-none">#{{ $tag->name }}</a>
                 @endforeach
             </div>
         @endif

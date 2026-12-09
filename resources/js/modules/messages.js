@@ -27,7 +27,10 @@ document.addEventListener('DOMContentLoaded', () => {
         wrapper.dataset.messageId = String(msg.id);
 
         const bubble = document.createElement('div');
-        bubble.className = `px-3 py-2 rounded-3 small ${msg.is_mine ? 'bg-primary text-white' : 'bg-white border text-dark'}`;
+        bubble.className = `px-3 py-2 rounded-3 small ${msg.is_mine ? 'text-white' : 'border text-reset'}`;
+        bubble.style.background = msg.is_mine
+            ? 'linear-gradient(135deg, #7c3aed, #2563eb)'
+            : 'rgba(255, 255, 255, 0.06)';
         bubble.style.maxWidth = '75%';
         bubble.style.whiteSpace = 'pre-wrap';
         bubble.textContent = msg.body;

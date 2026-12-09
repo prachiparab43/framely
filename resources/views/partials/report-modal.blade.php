@@ -1,5 +1,5 @@
 <div class="modal fade" id="reportModal" tabindex="-1" aria-labelledby="reportModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-dialog-centered">
         <form method="POST" action="{{ route('reports.store') }}" class="modal-content">
             @csrf
             <input type="hidden" name="reportable_type" id="report-type-input" value="post">
@@ -27,7 +27,7 @@
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-outline-light btn-sm opacity-75" data-bs-dismiss="modal">Cancel</button>
                 <button type="submit" class="btn btn-danger btn-sm">Submit Report</button>
             </div>
         </form>

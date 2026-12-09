@@ -8,17 +8,17 @@
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
             <h1 class="h4 fw-bold mb-0">Account Settings</h1>
             <div class="d-flex gap-2">
-                <a href="{{ route('settings.export') }}" class="btn btn-outline-secondary btn-sm">
+                <a href="{{ route('settings.export') }}" class="btn btn-outline-light btn-sm opacity-75">
                     <i class="bi bi-download me-1"></i>Download My Data
                 </a>
-                <a href="{{ route('profile.edit') }}" class="btn btn-outline-primary btn-sm">
+                <a href="{{ route('profile.edit') }}" class="btn btn-outline-info btn-sm">
                     <i class="bi bi-person-gear me-1"></i>Edit Profile
                 </a>
             </div>
         </div>
 
         {{-- Privacy Settings --}}
-        <div class="framely-card p-4">
+        <div class="framely-card p-4 framely-reveal" data-reveal>
             <h2 class="h6 fw-bold mb-3">Privacy</h2>
             <form method="POST" action="{{ route('settings.privacy') }}">
                 @csrf
@@ -45,7 +45,7 @@
         </div>
 
         {{-- Change Password --}}
-        <div class="framely-card p-4">
+        <div class="framely-card p-4 framely-reveal" data-reveal>
             <h2 class="h6 fw-bold mb-3">Change Password</h2>
             <form method="POST" action="{{ route('settings.password') }}" novalidate>
                 @csrf
@@ -96,7 +96,7 @@
         </div>
 
         {{-- Blocked Users --}}
-        <div class="framely-card p-4">
+        <div class="framely-card p-4 framely-reveal" data-reveal>
             <h2 class="h6 fw-bold mb-3">Blocked Users ({{ $blockedUsers->count() }})</h2>
             @forelse($blockedUsers as $blocked)
                 <div class="d-flex align-items-center justify-content-between py-2 border-bottom">
@@ -107,7 +107,7 @@
                     <form method="POST" action="{{ route('blocks.destroy', $blocked) }}">
                         @csrf
                         @method('DELETE')
-                        <button type="submit" class="btn btn-outline-secondary btn-sm">Unblock</button>
+                        <button type="submit" class="btn btn-outline-light btn-sm opacity-75">Unblock</button>
                     </form>
                 </div>
             @empty
@@ -116,7 +116,7 @@
         </div>
 
         {{-- Recent Submitted Reports --}}
-        <div class="framely-card p-4">
+        <div class="framely-card p-4 framely-reveal" data-reveal>
             <h2 class="h6 fw-bold mb-3">Your Submitted Reports</h2>
             @forelse($reports as $report)
                 <div class="d-flex justify-content-between align-items-center py-2 border-bottom small">
@@ -124,7 +124,7 @@
                         <span class="fw-semibold text-capitalize">{{ class_basename($report->reportable_type) }} #{{ $report->reportable_id }}</span>
                         <span class="text-muted">&middot; {{ str_replace('_', ' ', $report->reason) }}</span>
                     </div>
-                    <span class="badge bg-light text-dark border text-capitalize">{{ $report->status }}</span>
+                    <span class="badge bg-secondary bg-opacity-25 text-reset border text-capitalize">{{ $report->status }}</span>
                 </div>
             @empty
                 <p class="text-muted small mb-0">No reports submitted.</p>
@@ -132,7 +132,7 @@
         </div>
 
         {{-- Session & Danger Zone --}}
-        <div class="framely-card p-4 border-danger-subtle">
+        <div class="framely-card p-4 border-danger-subtle framely-reveal" data-reveal>
             <h2 class="h6 fw-bold text-danger mb-2">Session &amp; Danger Zone</h2>
             <p class="text-muted small mb-3">
                 Sign out of this device or permanently delete your account, posts, and uploaded media.
@@ -140,7 +140,7 @@
             <div class="d-flex flex-wrap gap-2">
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
-                    <button type="submit" class="btn btn-outline-secondary btn-sm">Log Out</button>
+                    <button type="submit" class="btn btn-outline-light btn-sm opacity-75">Log Out</button>
                 </form>
 
                 <button type="button" class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" data-bs-target="#deleteAccountModal">
@@ -169,7 +169,7 @@
                 <input id="delete_account_password" type="password" name="password" class="form-control" required>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-outline-light btn-sm opacity-75" data-bs-dismiss="modal">Cancel</button>
                 <button type="submit" class="btn btn-danger btn-sm">Delete My Account</button>
             </div>
         </form>

@@ -3,7 +3,7 @@
 @section('title', 'Messages — Framely')
 
 @section('content')
-<div class="framely-card overflow-hidden">
+<div class="framely-card overflow-hidden framely-reveal" data-reveal>
     <div class="row g-0" style="min-height: 540px;">
         {{-- Left Conversations List --}}
         <div class="col-md-5 col-lg-4 border-end d-flex flex-column">
@@ -23,7 +23,8 @@
                     @if($peer)
                         <a
                             href="{{ route('messages.show', $conv) }}"
-                            class="list-group-item list-group-item-action d-flex align-items-center gap-2 py-3 {{ $isActive ? 'active' : '' }}"
+                            class="list-group-item list-group-item-action d-flex align-items-center gap-2 py-3 {{ $isActive ? 'active border-0' : '' }}"
+                            style="{{ $isActive ? 'background: linear-gradient(135deg, rgba(124, 58, 237, 0.38), rgba(6, 182, 212, 0.28)); color: #fff;' : '' }}"
                         >
                             @if($peer->profile?->avatar_path)
                                 <img src="{{ asset('storage/' . $peer->profile->avatar_path) }}" alt="{{ $peer->name }}" class="rounded-circle object-fit-cover border flex-shrink-0" style="width: 40px; height: 40px;">
@@ -55,8 +56,8 @@
         {{-- Right Active Thread --}}
         <div class="col-md-7 col-lg-8 d-flex flex-column">
             @if($activeConversation && $otherParticipant)
-                <div class="p-3 border-bottom d-flex align-items-center justify-content-between bg-white">
-                    <a href="{{ route('profile.show', $otherParticipant) }}" class="d-flex align-items-center gap-2 text-decoration-none text-dark">
+                <div class="p-3 border-bottom d-flex align-items-center justify-content-between" style="background: rgba(10, 15, 32, 0.45);">
+                    <a href="{{ route('profile.show', $otherParticipant) }}" class="d-flex align-items-center gap-2 text-decoration-none text-reset">
                         @if($otherParticipant->profile?->avatar_path)
                             <img src="{{ asset('storage/' . $otherParticipant->profile->avatar_path) }}" alt="{{ $otherParticipant->name }}" class="rounded-circle object-fit-cover border" style="width: 36px; height: 36px;">
                         @else
@@ -67,20 +68,23 @@
                             <div class="text-muted" style="font-size: 0.72rem;">{{ $otherParticipant->name }}</div>
                         </div>
                     </a>
-                    <a href="{{ route('profile.show', $otherParticipant) }}" class="btn btn-sm btn-outline-secondary">Profile</a>
+                    <a href="{{ route('profile.show', $otherParticipant) }}" class="btn btn-sm btn-outline-light opacity-75">Profile</a>
                 </div>
 
                 <div
                     id="chat-messages-box"
-                    class="flex-grow-1 p-3 overflow-auto d-flex flex-column gap-2 bg-light"
-                    style="max-height: 420px; min-height: 360px;"
+                    class="flex-grow-1 p-3 overflow-auto d-flex flex-column gap-2"
+                    style="max-height: 420px; min-height: 360px; background: rgba(5, 8, 18, 0.42);"
                     data-poll-url="{{ route('messages.poll', $activeConversation) }}"
                     data-last-id="{{ $messages->last()?->id ?? 0 }}"
                 >
                     @forelse($messages as $msg)
                         @php $isMine = $msg->sender_id === auth()->id(); @endphp
                         <div class="d-flex flex-column {{ $isMine ? 'align-items-end' : 'align-items-start' }}" data-message-id="{{ $msg->id }}">
-                            <div class="px-3 py-2 rounded-3 small {{ $isMine ? 'bg-primary text-white' : 'bg-white border text-dark' }}" style="max-width: 75%; white-space: pre-wrap;">{{ $msg->body }}</div>
+                            <div
+                                class="px-3 py-2 rounded-3 small {{ $isMine ? 'text-white' : 'border text-reset' }}"
+                                style="max-width: 75%; white-space: pre-wrap; {{ $isMine ? 'background: linear-gradient(135deg, #7c3aed, #2563eb);' : 'background: rgba(255, 255, 255, 0.06);' }}"
+                            >{{ $msg->body }}</div>
                             <div class="text-muted mt-1" style="font-size: 0.7rem;">
                                 {{ $msg->created_at->format('g:i A') }}
                                 @if($isMine && $loop->last)
@@ -97,7 +101,7 @@
                     @endforelse
                 </div>
 
-                <form id="chat-send-form" method="POST" action="{{ route('messages.store', $activeConversation) }}" class="p-3 border-top bg-white">
+                <form id="chat-send-form" method="POST" action="{{ route('messages.store', $activeConversation) }}" class="p-3 border-top" style="background: rgba(10, 15, 32, 0.45);">
                     @csrf
                     <div class="input-group">
                         <input
@@ -139,7 +143,7 @@
                 @forelse($messageableUsers as $target)
                     <form method="POST" action="{{ route('messages.start', $target) }}" class="border-bottom py-2">
                         @csrf
-                        <button type="submit" class="btn btn-link text-decoration-none text-dark w-100 d-flex align-items-center justify-content-between p-1">
+                        <button type="submit" class="btn btn-link text-decoration-none text-reset w-100 d-flex align-items-center justify-content-between p-1">
                             <span class="d-flex align-items-center gap-2">
                                 <span class="framely-avatar-fallback" style="width: 34px; height: 34px; font-size: 0.85rem;">{{ strtoupper(substr($target->name, 0, 1)) }}</span>
                                 <span class="text-start">
@@ -147,7 +151,7 @@
                                     <span class="d-block text-muted" style="font-size: 0.75rem;">{{ $target->name }}</span>
                                 </span>
                             </span>
-                            <span class="badge bg-primary-subtle text-primary">Chat</span>
+                            <span class="badge bg-info bg-opacity-25 text-info">Chat</span>
                         </button>
                     </form>
                 @empty

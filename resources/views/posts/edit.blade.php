@@ -4,11 +4,11 @@
 
 @section('content')
 <div class="row justify-content-center">
-    <div class="col-lg-8">
+    <div class="col-lg-8 framely-reveal" data-reveal>
         <div class="framely-card p-4 p-md-5">
             <div class="d-flex justify-content-between align-items-center mb-4">
                 <h1 class="h4 fw-bold mb-0">Edit Post</h1>
-                <a href="{{ route('posts.show', $post) }}" class="btn btn-outline-secondary btn-sm">Back</a>
+                <a href="{{ route('posts.show', $post) }}" class="btn btn-outline-light btn-sm opacity-75">Back</a>
             </div>
 
             @if($post->media->isNotEmpty())
@@ -34,7 +34,7 @@
                 @method('PUT')
 
                 <div class="mb-3">
-                    <label for="caption" class="form-label fw-medium">Caption</label>
+                    <label for="caption" class="form-label fw-medium small">Caption</label>
                     <textarea
                         id="caption"
                         name="caption"
@@ -48,7 +48,7 @@
                 </div>
 
                 <div class="mb-3">
-                    <label for="location" class="form-label fw-medium">Location</label>
+                    <label for="location" class="form-label fw-medium small">Location</label>
                     <input
                         id="location"
                         type="text"
@@ -62,7 +62,7 @@
                     @enderror
                 </div>
 
-                <div class="form-check form-switch p-3 bg-light rounded-3 mb-4 ps-5">
+                <div class="form-check form-switch p-3 bg-light rounded-3 mb-4 ps-5 border">
                     <input
                         class="form-check-input"
                         type="checkbox"
@@ -78,7 +78,7 @@
                 </div>
 
                 <div class="d-flex justify-content-end gap-2">
-                    <a href="{{ route('posts.show', $post) }}" class="btn btn-outline-secondary">Cancel</a>
+                    <a href="{{ route('posts.show', $post) }}" class="btn btn-outline-light opacity-75">Cancel</a>
                     <button type="submit" class="btn btn-framely px-4">Save Changes</button>
                 </div>
             </form>

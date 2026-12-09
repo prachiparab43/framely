@@ -4,9 +4,9 @@
 
 @section('content')
 <div class="row justify-content-center">
-    <div class="col-md-8 col-lg-6">
+    <div class="col-md-8 col-lg-6 framely-3d-stage">
         <div class="d-flex justify-content-between align-items-center mb-3">
-            <a href="{{ route('home') }}" class="btn btn-sm btn-outline-secondary">
+            <a href="{{ route('home') }}" class="btn btn-sm btn-outline-light opacity-75">
                 <i class="bi bi-arrow-left me-1"></i>Back to Feed
             </a>
             <a href="{{ route('stories.create') }}" class="btn btn-sm btn-framely">
@@ -16,17 +16,17 @@
 
         <div
             id="story-viewer"
-            class="framely-card bg-dark text-white overflow-hidden position-relative"
+            class="framely-card framely-3d-card bg-black bg-opacity-75 text-white overflow-hidden position-relative"
             data-home-url="{{ route('home') }}"
             style="min-height: 560px;"
         >
             {{-- Top Progress Bars --}}
-            <div class="p-3 position-relative z-2" style="background: linear-gradient(to bottom, rgba(0,0,0,0.65), transparent);">
+            <div class="p-3 position-relative z-2" style="background: linear-gradient(to bottom, rgba(2,6,23,0.85), transparent);">
                 <div class="d-flex gap-1 mb-2" id="story-progress-bars">
                     @foreach($stories as $index => $story)
                         <div class="progress flex-grow-1 bg-white bg-opacity-25" style="height: 3px;">
                             <div
-                                class="progress-bar bg-white js-story-progress-fill"
+                                class="progress-bar bg-info js-story-progress-fill"
                                 data-segment-index="{{ $index }}"
                                 style="width: 0%; transition: none;"
                             ></div>
@@ -37,7 +37,7 @@
                 <div class="d-flex align-items-center justify-content-between">
                     <a href="{{ route('profile.show', $author) }}" class="d-flex align-items-center gap-2 text-white text-decoration-none">
                         @if($author->profile?->avatar_path)
-                            <img src="{{ asset('storage/' . $author->profile->avatar_path) }}" alt="{{ $author->name }}" class="rounded-circle object-fit-cover" style="width: 34px; height: 34px;">
+                            <img src="{{ asset('storage/' . $author->profile->avatar_path) }}" alt="{{ $author->name }}" class="rounded-circle object-fit-cover border border-info" style="width: 34px; height: 34px;">
                         @else
                             <span class="framely-avatar-fallback" style="width: 34px; height: 34px; font-size: 0.85rem;">{{ strtoupper(substr($author->name, 0, 1)) }}</span>
                         @endif
@@ -107,7 +107,7 @@
             </div>
 
             {{-- Prev / Next Controls --}}
-            <div class="d-flex justify-content-between align-items-center p-3 border-top border-secondary border-opacity-25">
+            <div class="d-flex justify-content-between align-items-center p-3 border-top">
                 <button type="button" id="story-prev-btn" class="btn btn-sm btn-outline-light">
                     <i class="bi bi-chevron-left me-1"></i>Previous
                 </button>
@@ -132,7 +132,7 @@
                     @foreach($stories as $index => $story)
                         <div class="js-story-viewers-panel {{ $index === 0 ? '' : 'd-none' }}" data-index="{{ $index }}">
                             @forelse($story->views as $view)
-                                <a href="{{ route('profile.show', $view->viewer) }}" class="d-flex align-items-center justify-content-between py-2 border-bottom text-decoration-none text-dark">
+                                <a href="{{ route('profile.show', $view->viewer) }}" class="d-flex align-items-center justify-content-between py-2 border-bottom text-decoration-none text-reset">
                                     <span class="fw-semibold small">{{ '@' . $view->viewer->username }}</span>
                                     <span class="text-muted" style="font-size: 0.75rem;">{{ $view->viewed_at->diffForHumans() }}</span>
                                 </a>

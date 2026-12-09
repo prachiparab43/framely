@@ -12,7 +12,7 @@
     @if($unreadCount > 0)
         <form method="POST" action="{{ route('notifications.read-all') }}" class="js-mark-all-read-form">
             @csrf
-            <button type="submit" class="btn btn-outline-primary btn-sm">
+            <button type="submit" class="btn btn-outline-info btn-sm">
                 <i class="bi bi-check2-all me-1"></i>Mark all as read
             </button>
         </form>
@@ -20,12 +20,12 @@
 </div>
 
 @if($pendingRequests->isNotEmpty())
-    <div class="framely-card p-4 mb-4">
+    <div class="framely-card p-4 mb-4 framely-reveal" data-reveal>
         <h2 class="h6 fw-bold mb-3">Pending Follow Requests ({{ $pendingRequests->count() }})</h2>
         <div class="d-flex flex-column gap-2">
             @foreach($pendingRequests as $req)
-                <div class="d-flex align-items-center justify-content-between gap-2 p-2 bg-light rounded-3">
-                    <a href="{{ route('profile.show', $req->requester) }}" class="d-flex align-items-center gap-2 text-decoration-none text-dark">
+                <div class="d-flex align-items-center justify-content-between gap-2 p-2 rounded-3" style="background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08);">
+                    <a href="{{ route('profile.show', $req->requester) }}" class="d-flex align-items-center gap-2 text-decoration-none text-reset">
                         @if($req->requester->profile?->avatar_path)
                             <img src="{{ asset('storage/' . $req->requester->profile->avatar_path) }}" alt="{{ $req->requester->name }}" class="rounded-circle object-fit-cover border" style="width: 36px; height: 36px;">
                         @else
@@ -43,7 +43,7 @@
                         </form>
                         <form method="POST" action="{{ route('follow-requests.decline', $req) }}">
                             @csrf
-                            <button type="submit" class="btn btn-outline-secondary btn-sm">Decline</button>
+                            <button type="submit" class="btn btn-outline-light btn-sm opacity-75">Decline</button>
                         </form>
                     </div>
                 </div>
@@ -52,7 +52,7 @@
     </div>
 @endif
 
-<div class="framely-card overflow-hidden">
+<div class="framely-card overflow-hidden framely-reveal" data-reveal>
     @forelse($notifications as $notification)
         @php
             $isUnread = $notification->read_at === null;
@@ -87,7 +87,7 @@
                 </a>
                 <div class="small overflow-hidden">
                     <div>
-                        <a href="{{ $targetUrl }}" class="text-dark text-decoration-none">
+                        <a href="{{ $targetUrl }}" class="text-reset text-decoration-none">
                             <span class="fw-semibold">{{ $actor ? '@' . $actor->username : 'Someone' }}</span>
                             <span>{{ $label }}</span>
                         </a>
@@ -100,13 +100,13 @@
                 @if($isUnread)
                     <button
                         type="button"
-                        class="btn btn-sm btn-outline-primary js-mark-notification-read"
+                        class="btn btn-sm btn-outline-info js-mark-notification-read"
                         data-url="{{ route('notifications.read', $notification) }}"
                     >
                         Mark read
                     </button>
                 @else
-                    <span class="badge bg-light text-muted border fw-normal">Read</span>
+                    <span class="badge bg-secondary bg-opacity-25 text-muted border fw-normal">Read</span>
                 @endif
             </div>
         </div>

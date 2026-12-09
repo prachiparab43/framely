@@ -3,16 +3,18 @@
 @section('title', $profileUser->name . ' (@' . $profileUser->username . ') — Framely')
 
 @section('content')
-<div class="framely-card p-4 p-md-5 mb-4">
+<div class="framely-card p-4 p-md-5 mb-4 framely-reveal" data-reveal>
     <div class="row align-items-center g-4">
         <div class="col-auto">
             @if($profile->avatar_path)
-                <img
-                    src="{{ asset('storage/' . $profile->avatar_path) }}"
-                    alt="{{ $profileUser->name }}"
-                    class="rounded-circle object-fit-cover border"
-                    style="width: 112px; height: 112px;"
-                >
+                <div class="framely-story-ring d-inline-block">
+                    <img
+                        src="{{ asset('storage/' . $profile->avatar_path) }}"
+                        alt="{{ $profileUser->name }}"
+                        class="rounded-circle object-fit-cover border border-2 border-dark"
+                        style="width: 112px; height: 112px;"
+                    >
+                </div>
             @else
                 <span class="framely-avatar-fallback" style="width: 112px; height: 112px; font-size: 2.25rem;">
                     {{ strtoupper(substr($profileUser->name, 0, 1)) }}
@@ -22,19 +24,19 @@
 
         <div class="col">
             <div class="d-flex flex-wrap align-items-center gap-3 mb-2">
-                <h1 class="h4 fw-bold mb-0">&#64;{{ $profileUser->username }}</h1>
+                <h1 class="h4 fw-bold mb-0">{{ '@' . $profileUser->username }}</h1>
 
                 @if($profile->is_private)
-                    <span class="badge bg-secondary-subtle text-secondary rounded-pill">
+                    <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25 rounded-pill">
                         <i class="bi bi-lock-fill me-1"></i>Private
                     </span>
                 @endif
 
                 @if($isOwnProfile)
-                    <a href="{{ route('profile.edit') }}" class="btn btn-outline-secondary btn-sm fw-semibold">
+                    <a href="{{ route('profile.edit') }}" class="btn btn-outline-light btn-sm fw-semibold opacity-75">
                         <i class="bi bi-pencil me-1"></i>Edit Profile
                     </a>
-                    <a href="{{ route('saved.index') }}" class="btn btn-outline-secondary btn-sm fw-semibold">
+                    <a href="{{ route('saved.index') }}" class="btn btn-outline-light btn-sm fw-semibold opacity-75">
                         <i class="bi bi-bookmark me-1"></i>Saved
                     </a>
                 @else
@@ -54,14 +56,14 @@
 
                     <form method="POST" action="{{ route('messages.start', $profileUser) }}">
                         @csrf
-                        <button type="submit" class="btn btn-outline-secondary btn-sm">Message</button>
+                        <button type="submit" class="btn btn-outline-light btn-sm opacity-75">Message</button>
                     </form>
 
                     <div class="dropdown">
-                        <button class="btn btn-outline-secondary btn-sm" type="button" data-bs-toggle="dropdown" aria-label="More user actions">
+                        <button class="btn btn-outline-light btn-sm opacity-75" type="button" data-bs-toggle="dropdown" aria-label="More user actions">
                             <i class="bi bi-three-dots"></i>
                         </button>
-                        <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                        <ul class="dropdown-menu dropdown-menu-end">
                             <li>
                                 <button
                                     type="button"
@@ -88,25 +90,25 @@
             </div>
 
             <div class="d-flex flex-wrap gap-4 mb-3 small">
-                <div><span class="fw-bold">{{ $profile->posts_count }}</span> <span class="text-muted">posts</span></div>
-                <button type="button" class="btn btn-link p-0 text-decoration-none text-dark small" data-bs-toggle="modal" data-bs-target="#followersModal">
-                    <span class="fw-bold" data-followers-count>{{ $profile->followers_count }}</span> <span class="text-muted">followers</span>
+                <div><span class="fw-bold text-white">{{ $profile->posts_count }}</span> <span class="text-muted">posts</span></div>
+                <button type="button" class="btn btn-link p-0 text-decoration-none text-reset small" data-bs-toggle="modal" data-bs-target="#followersModal">
+                    <span class="fw-bold text-white" data-followers-count>{{ $profile->followers_count }}</span> <span class="text-muted">followers</span>
                 </button>
-                <button type="button" class="btn btn-link p-0 text-decoration-none text-dark small" data-bs-toggle="modal" data-bs-target="#followingModal">
-                    <span class="fw-bold">{{ $profile->following_count }}</span> <span class="text-muted">following</span>
+                <button type="button" class="btn btn-link p-0 text-decoration-none text-reset small" data-bs-toggle="modal" data-bs-target="#followingModal">
+                    <span class="fw-bold text-white">{{ $profile->following_count }}</span> <span class="text-muted">following</span>
                 </button>
             </div>
 
             <div class="fw-semibold">{{ $profileUser->name }}</div>
             @if($profile->bio)
-                <p class="mb-1 text-secondary small" style="white-space: pre-line;">{{ $profile->bio }}</p>
+                <p class="mb-1 text-muted small" style="white-space: pre-line;">{{ $profile->bio }}</p>
             @endif
             @if($profile->website)
                 <a
                     href="{{ $profile->website }}"
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="small text-decoration-none fw-medium"
+                    class="small text-info text-decoration-none fw-medium"
                 >
                     <i class="bi bi-link-45deg"></i>{{ parse_url($profile->website, PHP_URL_HOST) ?? $profile->website }}
                 </a>
@@ -116,12 +118,12 @@
 </div>
 
 @if($isOwnProfile && $pendingRequests->isNotEmpty())
-    <div class="framely-card p-4 mb-4">
+    <div class="framely-card p-4 mb-4 framely-reveal" data-reveal>
         <h2 class="h6 fw-bold mb-3">Pending Follow Requests ({{ $pendingRequests->count() }})</h2>
         <div class="d-flex flex-column gap-2">
             @foreach($pendingRequests as $req)
-                <div class="d-flex align-items-center justify-content-between gap-2 p-2 bg-light rounded-3">
-                    <a href="{{ route('profile.show', $req->requester) }}" class="d-flex align-items-center gap-2 text-decoration-none text-dark">
+                <div class="d-flex align-items-center justify-content-between gap-2 p-2 bg-light rounded-3 border">
+                    <a href="{{ route('profile.show', $req->requester) }}" class="d-flex align-items-center gap-2 text-decoration-none text-reset">
                         <span class="framely-avatar-fallback" style="width: 34px; height: 34px; font-size: 0.85rem;">
                             {{ strtoupper(substr($req->requester->name, 0, 1)) }}
                         </span>
@@ -137,7 +139,7 @@
                         </form>
                         <form method="POST" action="{{ route('follow-requests.decline', $req) }}">
                             @csrf
-                            <button type="submit" class="btn btn-outline-secondary btn-sm">Decline</button>
+                            <button type="submit" class="btn btn-outline-light btn-sm opacity-75">Decline</button>
                         </form>
                     </div>
                 </div>
@@ -147,10 +149,10 @@
 @endif
 
 @if(! $canViewPosts)
-    <div class="framely-card p-5 text-center">
-        <div class="fs-1 text-muted mb-2"><i class="bi bi-lock"></i></div>
+    <div class="framely-card p-5 text-center framely-reveal" data-reveal>
+        <div class="fs-1 text-info mb-2"><i class="bi bi-lock"></i></div>
         <h2 class="h5 fw-bold mb-1">This account is private</h2>
-        <p class="text-muted small mb-0">Follow &#64;{{ $profileUser->username }} to see their photos and videos.</p>
+        <p class="text-muted small mb-0">Follow {{ '@' . $profileUser->username }} to see their photos and videos.</p>
     </div>
 @elseif($posts && $posts->count() > 0)
     <div class="row g-3">
@@ -159,7 +161,7 @@
                 $firstMedia = $post->media->first();
             @endphp
             <div class="col-6 col-md-4">
-                <a href="{{ route('posts.show', $post) }}" class="d-block framely-card overflow-hidden position-relative ratio ratio-1x1 text-decoration-none">
+                <a href="{{ route('posts.show', $post) }}" class="d-block framely-card framely-grid-tile overflow-hidden position-relative ratio ratio-1x1 text-decoration-none">
                     @if($post->media->count() > 1)
                         <span class="position-absolute top-0 end-0 m-2 badge bg-dark bg-opacity-75 z-1">
                             <i class="bi bi-layers"></i>
@@ -191,14 +193,14 @@
         {{ $posts->links() }}
     </div>
 @else
-    <div class="framely-card p-5 text-center">
-        <div class="fs-1 text-muted mb-2"><i class="bi bi-camera"></i></div>
+    <div class="framely-card p-5 text-center framely-reveal" data-reveal>
+        <div class="fs-1 text-info mb-2"><i class="bi bi-camera"></i></div>
         <h2 class="h5 fw-bold mb-1">No posts yet</h2>
         <p class="text-muted small mb-0">
             @if($isOwnProfile)
-                When you share photos or videos in Phase 5, they will appear on your profile.
+                Share your first photo or video to showcase it on your profile.
             @else
-                &#64;{{ $profileUser->username }} hasn't shared any posts yet.
+                {{ '@' . $profileUser->username }} hasn't shared any posts yet.
             @endif
         </p>
     </div>
@@ -215,7 +217,7 @@
                 </div>
                 <div class="modal-body">
                     @forelse($followersList as $follower)
-                        <a href="{{ route('profile.show', $follower) }}" class="d-flex align-items-center gap-2 text-decoration-none text-dark py-2 border-bottom">
+                        <a href="{{ route('profile.show', $follower) }}" class="d-flex align-items-center gap-2 text-decoration-none text-reset py-2 border-bottom">
                             <span class="framely-avatar-fallback" style="width: 34px; height: 34px; font-size: 0.85rem;">{{ strtoupper(substr($follower->name, 0, 1)) }}</span>
                             <div>
                                 <div class="fw-semibold small">{{ '@' . $follower->username }}</div>
@@ -240,7 +242,7 @@
                 </div>
                 <div class="modal-body">
                     @forelse($followingList as $followedUser)
-                        <a href="{{ route('profile.show', $followedUser) }}" class="d-flex align-items-center gap-2 text-decoration-none text-dark py-2 border-bottom">
+                        <a href="{{ route('profile.show', $followedUser) }}" class="d-flex align-items-center gap-2 text-decoration-none text-reset py-2 border-bottom">
                             <span class="framely-avatar-fallback" style="width: 34px; height: 34px; font-size: 0.85rem;">{{ strtoupper(substr($followedUser->name, 0, 1)) }}</span>
                             <div>
                                 <div class="fw-semibold small">{{ '@' . $followedUser->username }}</div>

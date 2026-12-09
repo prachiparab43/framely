@@ -4,20 +4,20 @@
 
 @section('content')
 <div class="mb-3">
-    <a href="{{ url()->previous() === url()->current() ? route('home') : url()->previous() }}" class="btn btn-sm btn-outline-secondary">
+    <a href="{{ url()->previous() === url()->current() ? route('home') : url()->previous() }}" class="btn btn-sm btn-outline-light opacity-75">
         <i class="bi bi-arrow-left me-1"></i>Back
     </a>
 </div>
 
 @include('partials.post-card', ['post' => $post])
 
-<div class="framely-card p-4" id="comments-section">
+<div class="framely-card p-4 framely-reveal" data-reveal id="comments-section">
     <h2 class="h6 fw-bold mb-3">
         Comments (<span class="js-comments-count">{{ $post->comments_count }}</span>)
     </h2>
 
     @if(! $post->comments_disabled)
-        <div id="reply-target-banner" class="alert alert-light border py-2 px-3 d-flex justify-content-between align-items-center small mb-2 d-none">
+        <div id="reply-target-banner" class="alert alert-info py-2 px-3 d-flex justify-content-between align-items-center small mb-2 d-none">
             <span>Replying to <strong id="reply-target-username"></strong></span>
             <button type="button" id="cancel-reply-btn" class="btn btn-link btn-sm p-0 text-decoration-none">Cancel</button>
         </div>

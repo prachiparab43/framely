@@ -35,7 +35,7 @@ document.addEventListener('click', async (event) => {
             const data = await window.framelyFetch(saveBtn.dataset.url, { method: 'POST' });
             const icon = saveBtn.querySelector('i');
             if (icon) {
-                icon.className = data.saved ? 'bi bi-bookmark-fill text-primary fs-5' : 'bi bi-bookmark fs-5';
+                icon.className = data.saved ? 'bi bi-bookmark-fill text-info fs-5' : 'bi bi-bookmark fs-5';
             }
             saveBtn.setAttribute('aria-pressed', data.saved ? 'true' : 'false');
         } catch (err) {

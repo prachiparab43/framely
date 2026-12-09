@@ -1,42 +1,96 @@
 @import 'bootstrap/dist/css/bootstrap.min.css';
 @import 'bootstrap-icons/font/bootstrap-icons.css';
 
-:root {
-    --framely-bg: #f8f9fb;
-    --framely-surface: #ffffff;
-    --framely-border: #e5e7eb;
-    --framely-text: #111827;
-    --framely-muted: #6b7280;
-    --framely-primary: #2563eb;
-    --framely-primary-hover: #1d4ed8;
-    --framely-accent: #0ea5e9;
-    --framely-sidebar-w: 244px;
+:root,
+[data-bs-theme='dark'] {
+    --framely-bg: #060914;
+    --framely-bg-elevated: #0c1224;
+    --framely-surface: rgba(15, 23, 42, 0.66);
+    --framely-surface-strong: rgba(11, 17, 34, 0.86);
+    --framely-surface-inset: rgba(255, 255, 255, 0.04);
+    --framely-border: rgba(148, 163, 184, 0.16);
+    --framely-border-hover: rgba(139, 92, 246, 0.42);
+    --framely-text: #f1f5f9;
+    --framely-muted: #94a3b8;
+    --framely-purple: #8b5cf6;
+    --framely-blue: #3b82f6;
+    --framely-cyan: #06b6d4;
+    --framely-gradient: linear-gradient(135deg, #8b5cf6 0%, #3b82f6 52%, #06b6d4 100%);
+    --framely-gradient-hover: linear-gradient(135deg, #7c3aed 0%, #2563eb 52%, #0891b2 100%);
+    --framely-shadow: 0 14px 34px -10px rgba(2, 6, 23, 0.78), 0 0 0 1px rgba(255, 255, 255, 0.03) inset;
+    --framely-shadow-hover: 0 20px 42px -12px rgba(59, 130, 246, 0.24), 0 10px 24px -8px rgba(2, 6, 23, 0.85);
+    --framely-sidebar-w: 248px;
+
+    --bs-body-bg: var(--framely-bg);
+    --bs-body-color: var(--framely-text);
+    --bs-secondary-color: var(--framely-muted);
+    --bs-border-color: var(--framely-border);
+    --bs-link-color: #60a5fa;
+    --bs-link-hover-color: #22d3ee;
 }
 
 body {
     background-color: var(--framely-bg);
+    background-image:
+        radial-gradient(circle at 12% 8%, rgba(139, 92, 246, 0.16) 0%, transparent 42%),
+        radial-gradient(circle at 88% 14%, rgba(59, 130, 246, 0.13) 0%, transparent 38%),
+        radial-gradient(circle at 75% 88%, rgba(6, 182, 212, 0.11) 0%, transparent 45%);
+    background-repeat: no-repeat;
     color: var(--framely-text);
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
 }
 
-.framely-brand {
-    font-weight: 700;
+h1, h2, h3, h4, .h1, .h2, .h3, .h4 {
     letter-spacing: -0.02em;
+}
+
+/* Brand */
+.framely-brand {
+    font-weight: 800;
+    letter-spacing: -0.03em;
     color: var(--framely-text);
     text-decoration: none;
 }
 
-.framely-card {
-    background: var(--framely-surface);
-    border: 1px solid var(--framely-border);
-    border-radius: 1rem;
-    box-shadow: 0 1px 3px rgba(17, 24, 39, 0.04);
+.framely-brand-text {
+    background: linear-gradient(90deg, #f8fafc 0%, #c4b5fd 55%, #67e8f9 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
 }
 
+/* Glassmorphism Surfaces */
+.framely-card {
+    background: var(--framely-surface);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--framely-border);
+    border-radius: 1.15rem;
+    box-shadow: var(--framely-shadow);
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease, box-shadow 0.24s ease;
+}
+
+.framely-card-interactive:hover {
+    transform: translateY(-3px);
+    border-color: var(--framely-border-hover);
+    box-shadow: var(--framely-shadow-hover);
+}
+
+.framely-topbar {
+    background: var(--framely-surface-strong);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--framely-border);
+}
+
+/* Desktop Left Sidebar */
 .framely-sidebar {
     width: var(--framely-sidebar-w);
-    background: var(--framely-surface);
+    background: var(--framely-surface-strong);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
     border-right: 1px solid var(--framely-border);
     position: fixed;
     top: 0;
@@ -44,6 +98,7 @@ body {
     left: 0;
     z-index: 1020;
     padding: 1.5rem 1rem;
+    box-shadow: 8px 0 30px -15px rgba(2, 6, 23, 0.8);
 }
 
 .framely-main-with-sidebar {
@@ -54,53 +109,260 @@ body {
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    padding: 0.65rem 0.9rem;
-    border-radius: 0.75rem;
-    color: var(--framely-text);
+    padding: 0.65rem 0.95rem;
+    border-radius: 0.85rem;
+    color: var(--framely-muted);
     text-decoration: none;
     font-weight: 500;
-    transition: background-color 0.15s ease, color 0.15s ease;
+    border: 1px solid transparent;
+    transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
 }
 
-.framely-nav-link:hover,
+.framely-nav-link:hover {
+    background: rgba(139, 92, 246, 0.12);
+    border-color: rgba(139, 92, 246, 0.24);
+    color: var(--framely-text);
+    transform: translateX(3px);
+}
+
 .framely-nav-link.active {
-    background-color: #eff6ff;
-    color: var(--framely-primary);
+    background: linear-gradient(135deg, rgba(139, 92, 246, 0.22), rgba(6, 182, 212, 0.16));
+    border-color: rgba(56, 189, 248, 0.35);
+    color: #ffffff;
+    font-weight: 600;
+    box-shadow: 0 6px 18px -8px rgba(59, 130, 246, 0.55);
 }
 
+.framely-nav-link.active i {
+    color: #67e8f9;
+}
+
+/* Mobile Bottom Nav */
 .framely-mobile-bottom-nav {
-    background: var(--framely-surface);
+    background: var(--framely-surface-strong);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
     border-top: 1px solid var(--framely-border);
     z-index: 1030;
 }
 
+.framely-mobile-icon {
+    color: var(--framely-muted);
+    transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.framely-mobile-icon:hover,
+.framely-mobile-icon.active {
+    color: #67e8f9;
+}
+
+/* Primary Futuristic Gradient Button */
 .btn-framely {
-    background-color: var(--framely-primary);
-    border-color: var(--framely-primary);
+    background: var(--framely-gradient);
+    border: 1px solid rgba(255, 255, 255, 0.14);
     color: #ffffff;
     font-weight: 600;
+    box-shadow: 0 8px 22px -8px rgba(99, 102, 241, 0.65);
+    transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
 }
 
-.btn-framely:hover {
-    background-color: var(--framely-primary-hover);
-    border-color: var(--framely-primary-hover);
+.btn-framely:hover,
+.btn-framely:focus-visible {
+    background: var(--framely-gradient-hover);
+    border-color: rgba(103, 232, 249, 0.45);
     color: #ffffff;
+    transform: translateY(-1px);
+    box-shadow: 0 12px 26px -6px rgba(6, 182, 212, 0.5);
 }
 
+/* Avatars & Story Rings */
 .framely-avatar-fallback {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     border-radius: 9999px;
-    background: linear-gradient(135deg, var(--framely-primary), var(--framely-accent));
+    background: var(--framely-gradient);
     color: #ffffff;
     font-weight: 700;
     flex-shrink: 0;
+    box-shadow: 0 4px 14px -4px rgba(59, 130, 246, 0.5);
+}
+
+.framely-story-ring {
+    padding: 2.5px;
+    background: var(--framely-gradient);
+    border-radius: 9999px;
+}
+
+.framely-pill-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.45rem 0.9rem;
+    border-radius: 9999px;
+    background: rgba(139, 92, 246, 0.14);
+    border: 1px solid rgba(139, 92, 246, 0.35);
+    color: #c4b5fd;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+/* Lightweight Hardware-Accelerated CSS 3D Stage & Tilt */
+.framely-3d-stage {
+    perspective: 1100px;
+}
+
+.framely-3d-card {
+    transform-style: preserve-3d;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+    position: relative;
+}
+
+.framely-3d-float {
+    animation: framelyFloat 6.5s ease-in-out infinite;
+}
+
+.framely-3d-layer-1 {
+    transform: translateZ(18px);
+}
+
+.framely-3d-layer-2 {
+    transform: translateZ(34px);
+}
+
+.framely-3d-layer-3 {
+    transform: translateZ(48px);
+}
+
+.framely-hero-visual {
+    background:
+        radial-gradient(circle at 22% 28%, rgba(139, 92, 246, 0.55) 0%, transparent 50%),
+        radial-gradient(circle at 80% 72%, rgba(6, 182, 212, 0.45) 0%, transparent 52%),
+        linear-gradient(135deg, #0f172a 0%, #1e1b4b 52%, #083344 100%);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 0.9rem;
+}
+
+.framely-floating-chip {
+    background: rgba(11, 17, 34, 0.88);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(103, 232, 249, 0.32);
+    border-radius: 0.9rem;
+    box-shadow: 0 16px 32px -10px rgba(2, 6, 23, 0.85);
+}
+
+.framely-grid-tile {
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.framely-grid-tile:hover {
+    transform: translateY(-4px) scale(1.01);
+    border-color: var(--framely-border-hover);
+    box-shadow: var(--framely-shadow-hover);
+}
+
+/* Scroll / Entrance Reveal */
+.framely-reveal {
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1), transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.framely-reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+@keyframes framelyFloat {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-7px);
+    }
+}
+
+/* Dark Glass Form Controls & Bootstrap Compatibility */
+.form-control,
+.form-select,
+.input-group-text {
+    background-color: rgba(10, 15, 30, 0.72);
+    border-color: var(--framely-border);
+    color: var(--framely-text);
+}
+
+.form-control:focus,
+.form-select:focus {
+    background-color: rgba(13, 19, 38, 0.9);
+    border-color: rgba(56, 189, 248, 0.65);
+    color: var(--framely-text);
+    box-shadow: 0 0 0 0.22rem rgba(56, 189, 248, 0.16);
+}
+
+.form-control::placeholder {
+    color: #64748b;
+}
+
+.modal-content,
+.dropdown-menu {
+    background: var(--framely-surface-strong);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--framely-border);
+    box-shadow: var(--framely-shadow);
+}
+
+.list-group-item {
+    background-color: transparent;
+    border-color: var(--framely-border);
+    color: var(--framely-text);
+}
+
+/* Smooth Dark Compatibility for Remaining Light Utility Classes */
+[data-bs-theme='dark'] .bg-white {
+    background-color: var(--framely-bg-elevated) !important;
+    color: var(--framely-text);
+}
+
+[data-bs-theme='dark'] .bg-light {
+    background-color: var(--framely-surface-inset) !important;
+    color: var(--framely-text);
+}
+
+[data-bs-theme='dark'] .text-dark {
+    color: var(--framely-text) !important;
+}
+
+[data-bs-theme='dark'] .text-muted {
+    color: var(--framely-muted) !important;
+}
+
+[data-bs-theme='dark'] .border,
+[data-bs-theme='dark'] .border-top,
+[data-bs-theme='dark'] .border-bottom,
+[data-bs-theme='dark'] .border-end,
+[data-bs-theme='dark'] .border-start {
+    border-color: var(--framely-border) !important;
 }
 
 @media (max-width: 991.98px) {
     .framely-main-with-sidebar {
         margin-left: 0;
-        padding-bottom: 4.5rem;
+        padding-bottom: 5rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+
+    .framely-reveal {
+        opacity: 1;
+        transform: none;
     }
 }

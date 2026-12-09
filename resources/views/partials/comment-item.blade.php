@@ -5,7 +5,7 @@
 <div class="comment-item" data-comment-id="{{ $comment->id }}">
     <div class="d-flex justify-content-between align-items-start gap-2">
         <div class="small">
-            <a href="{{ route('profile.show', $comment->user) }}" class="fw-semibold text-dark text-decoration-none me-1">
+            <a href="{{ route('profile.show', $comment->user) }}" class="fw-semibold text-reset text-decoration-none me-1">
                 {{ '@' . $comment->user->username }}
             </a>
             <span>{{ $comment->body }}</span>
@@ -14,7 +14,7 @@
                 @if(! $isReply && ! $comment->post?->comments_disabled)
                     <button
                         type="button"
-                        class="btn btn-link btn-sm p-0 text-muted text-decoration-none js-reply-toggle"
+                        class="btn btn-link btn-sm p-0 text-info text-decoration-none js-reply-toggle"
                         style="font-size: 0.75rem;"
                         data-comment-id="{{ $comment->id }}"
                         data-username="{{ $comment->user->username }}"

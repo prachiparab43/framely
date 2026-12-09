@@ -4,11 +4,11 @@
 
 @section('content')
 {{-- Top Stories Bar --}}
-<section class="framely-card p-3 mb-4" aria-label="Stories">
+<section class="framely-card p-3 mb-4 framely-reveal" data-reveal aria-label="Stories">
     <div class="d-flex align-items-center justify-content-between gap-3">
         <div class="d-flex align-items-center gap-3 overflow-auto pb-1">
-            <a href="{{ route('stories.create') }}" class="text-center flex-shrink-0 text-decoration-none text-dark">
-                <div class="rounded-circle border border-2 border-dashed border-primary d-flex align-items-center justify-content-center mx-auto mb-1 bg-primary-subtle text-primary" style="width: 58px; height: 58px;">
+            <a href="{{ route('stories.create') }}" class="text-center flex-shrink-0 text-decoration-none text-reset">
+                <div class="rounded-circle border border-2 border-dashed border-info d-flex align-items-center justify-content-center mx-auto mb-1 bg-info bg-opacity-10 text-info" style="width: 58px; height: 58px;">
                     <i class="bi bi-plus-lg fs-4"></i>
                 </div>
                 <div class="text-truncate" style="max-width: 68px; font-size: 0.72rem;">Add Story</div>
@@ -18,18 +18,18 @@
                 @php
                     $hasUnseen = $storyUser->stories->contains(fn ($s) => ! (bool) ($s->is_viewed_by_auth ?? false));
                 @endphp
-                <a href="{{ route('stories.show', $storyUser) }}" class="text-center flex-shrink-0 text-decoration-none text-dark">
+                <a href="{{ route('stories.show', $storyUser) }}" class="text-center flex-shrink-0 text-decoration-none text-reset">
                     <div
-                        class="rounded-circle p-1 mx-auto mb-1 {{ $hasUnseen ? 'border border-2 border-primary' : 'border border-2 border-secondary-subtle' }}"
+                        class="mx-auto mb-1 d-flex align-items-center justify-content-center {{ $hasUnseen ? 'framely-story-ring' : 'rounded-circle p-1 border border-2 border-secondary border-opacity-50' }}"
                         style="width: 58px; height: 58px;"
                     >
                         @if($storyUser->profile?->avatar_path)
-                            <img src="{{ asset('storage/' . $storyUser->profile->avatar_path) }}" alt="{{ $storyUser->name }}" class="rounded-circle object-fit-cover w-100 h-100">
+                            <img src="{{ asset('storage/' . $storyUser->profile->avatar_path) }}" alt="{{ $storyUser->name }}" class="rounded-circle object-fit-cover w-100 h-100 border border-2 border-dark">
                         @else
                             <span class="framely-avatar-fallback w-100 h-100" style="font-size: 1rem;">{{ strtoupper(substr($storyUser->name, 0, 1)) }}</span>
                         @endif
                     </div>
-                    <div class="text-truncate {{ $hasUnseen ? 'fw-semibold' : 'text-muted' }}" style="max-width: 68px; font-size: 0.72rem;">
+                    <div class="text-truncate {{ $hasUnseen ? 'fw-semibold text-white' : 'text-muted' }}" style="max-width: 68px; font-size: 0.72rem;">
                         {{ $storyUser->id === $user->id ? 'Your Story' : $storyUser->username }}
                     </div>
                 </a>
@@ -47,8 +47,8 @@
     @forelse($posts as $post)
         @include('partials.post-card', ['post' => $post])
     @empty
-        <div class="framely-card p-5 text-center">
-            <div class="fs-1 text-muted mb-2"><i class="bi bi-images"></i></div>
+        <div class="framely-card p-5 text-center framely-reveal" data-reveal>
+            <div class="fs-1 text-info mb-2"><i class="bi bi-images"></i></div>
             <h2 class="h5 fw-bold mb-1">Your feed is quiet</h2>
             <p class="text-muted small mb-3">Create your first post or follow creators to see photos and videos here.</p>
             <a href="{{ route('posts.create') }}" class="btn btn-framely">Create First Post</a>
@@ -61,7 +61,7 @@
         <button
             type="button"
             id="load-more-posts-btn"
-            class="btn btn-outline-primary px-4"
+            class="btn btn-outline-info px-4"
             data-next-page="{{ $posts->currentPage() + 1 }}"
             data-feed-url="{{ route('home') }}"
         >
@@ -72,8 +72,8 @@
 @endsection
 
 @section('right_panel')
-<div class="framely-card p-4 mb-4">
-    <a href="{{ route('profile.show', $user) }}" class="d-flex align-items-center gap-3 text-decoration-none text-dark mb-3">
+<div class="framely-card framely-card-interactive p-4 mb-4 framely-reveal" data-reveal>
+    <a href="{{ route('profile.show', $user) }}" class="d-flex align-items-center gap-3 text-decoration-none text-reset mb-3">
         @if($user->profile?->avatar_path)
             <img src="{{ asset('storage/' . $user->profile->avatar_path) }}" alt="{{ $user->name }}" class="rounded-circle object-fit-cover border" style="width: 48px; height: 48px;">
         @else
@@ -84,18 +84,18 @@
             <div class="text-muted small text-truncate">{{ $user->name }}</div>
         </div>
     </a>
-    <div class="d-flex justify-content-between small text-muted">
-        <span><strong class="text-dark">{{ $user->profile?->posts_count ?? 0 }}</strong> posts</span>
-        <span><strong class="text-dark">{{ $user->profile?->followers_count ?? 0 }}</strong> followers</span>
-        <span><strong class="text-dark">{{ $user->profile?->following_count ?? 0 }}</strong> following</span>
+    <div class="d-flex justify-content-between small text-muted pt-2 border-top">
+        <span><strong class="text-white">{{ $user->profile?->posts_count ?? 0 }}</strong> posts</span>
+        <span><strong class="text-white">{{ $user->profile?->followers_count ?? 0 }}</strong> followers</span>
+        <span><strong class="text-white">{{ $user->profile?->following_count ?? 0 }}</strong> following</span>
     </div>
 </div>
 
-<div class="framely-card p-4">
+<div class="framely-card p-4 framely-reveal" data-reveal>
     <h2 class="h6 fw-bold mb-3">Suggested Accounts</h2>
     @forelse($suggestedUsers as $suggested)
         <div class="d-flex align-items-center justify-content-between gap-2 mb-3 last:mb-0">
-            <a href="{{ route('profile.show', $suggested) }}" class="d-flex align-items-center gap-2 text-decoration-none text-dark overflow-hidden">
+            <a href="{{ route('profile.show', $suggested) }}" class="d-flex align-items-center gap-2 text-decoration-none text-reset overflow-hidden">
                 @if($suggested->profile?->avatar_path)
                     <img src="{{ asset('storage/' . $suggested->profile->avatar_path) }}" alt="{{ $suggested->name }}" class="rounded-circle object-fit-cover border" style="width: 36px; height: 36px;">
                 @else

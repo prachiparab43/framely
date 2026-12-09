@@ -3,10 +3,13 @@
 @section('title', 'Sign Up — Framely')
 
 @section('content')
-<div class="row justify-content-center">
-    <div class="col-md-7 col-lg-5">
-        <div class="framely-card p-4 p-md-5">
+<div class="row justify-content-center py-2">
+    <div class="col-md-7 col-lg-5 framely-3d-stage framely-reveal" data-reveal>
+        <div class="framely-card framely-3d-card p-4 p-md-5" data-tilt data-tilt-max="4">
             <div class="text-center mb-4">
+                <div class="framely-avatar-fallback mx-auto mb-3" style="width: 48px; height: 48px;">
+                    <i class="bi bi-person-plus fs-5"></i>
+                </div>
                 <h1 class="h3 fw-bold mb-1">Create your account</h1>
                 <p class="text-muted small mb-0">Join Framely and set up your profile</p>
             </div>
@@ -15,7 +18,7 @@
                 @csrf
 
                 <div class="mb-3">
-                    <label for="name" class="form-label fw-medium">Full Name</label>
+                    <label for="name" class="form-label fw-medium small">Full Name</label>
                     <input
                         id="name"
                         type="text"
@@ -32,9 +35,9 @@
                 </div>
 
                 <div class="mb-3">
-                    <label for="username" class="form-label fw-medium">Username</label>
+                    <label for="username" class="form-label fw-medium small">Username</label>
                     <div class="input-group has-validation">
-                        <span class="input-group-text">&#64;</span>
+                        <span class="input-group-text">@</span>
                         <input
                             id="username"
                             type="text"
@@ -53,7 +56,7 @@
                 </div>
 
                 <div class="mb-3">
-                    <label for="email" class="form-label fw-medium">Email Address</label>
+                    <label for="email" class="form-label fw-medium small">Email Address</label>
                     <input
                         id="email"
                         type="email"
@@ -69,7 +72,7 @@
                 </div>
 
                 <div class="mb-3">
-                    <label for="password" class="form-label fw-medium">Password</label>
+                    <label for="password" class="form-label fw-medium small">Password</label>
                     <input
                         id="password"
                         type="password"
@@ -85,7 +88,7 @@
                 </div>
 
                 <div class="mb-4">
-                    <label for="password_confirmation" class="form-label fw-medium">Confirm Password</label>
+                    <label for="password_confirmation" class="form-label fw-medium small">Confirm Password</label>
                     <input
                         id="password_confirmation"
                         type="password"

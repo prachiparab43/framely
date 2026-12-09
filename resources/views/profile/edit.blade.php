@@ -4,17 +4,17 @@
 
 @section('content')
 <div class="row justify-content-center">
-    <div class="col-lg-8">
+    <div class="col-lg-8 framely-reveal" data-reveal>
         <div class="framely-card p-4 p-md-5">
             <div class="d-flex justify-content-between align-items-center mb-4">
                 <h1 class="h4 fw-bold mb-0">Edit Profile</h1>
-                <a href="{{ route('profile.show', $user) }}" class="btn btn-outline-secondary btn-sm">
+                <a href="{{ route('profile.show', $user) }}" class="btn btn-outline-light btn-sm opacity-75">
                     Back to Profile
                 </a>
             </div>
 
             {{-- Avatar preview + optional removal --}}
-            <div class="d-flex flex-wrap align-items-center gap-3 p-3 bg-light rounded-3 mb-4">
+            <div class="d-flex flex-wrap align-items-center gap-3 p-3 bg-light rounded-3 border mb-4">
                 @if($profile->avatar_path)
                     <img
                         id="avatarPreviewImg"
@@ -38,7 +38,7 @@
 
                 <div class="flex-grow-1">
                     <div class="fw-semibold">{{ $user->name }}</div>
-                    <div class="text-muted small">&#64;{{ $user->username }}</div>
+                    <div class="text-muted small">{{ '@' . $user->username }}</div>
                 </div>
 
                 @if($profile->avatar_path)
@@ -57,7 +57,7 @@
                 @method('PUT')
 
                 <div class="mb-3">
-                    <label for="avatar" class="form-label fw-medium">Change Profile Photo</label>
+                    <label for="avatar" class="form-label fw-medium small">Change Profile Photo</label>
                     <input
                         id="avatar"
                         type="file"
@@ -72,7 +72,7 @@
                 </div>
 
                 <div class="mb-3">
-                    <label for="name" class="form-label fw-medium">Full Name</label>
+                    <label for="name" class="form-label fw-medium small">Full Name</label>
                     <input
                         id="name"
                         type="text"
@@ -87,9 +87,9 @@
                 </div>
 
                 <div class="mb-3">
-                    <label for="username" class="form-label fw-medium">Username</label>
+                    <label for="username" class="form-label fw-medium small">Username</label>
                     <div class="input-group has-validation">
-                        <span class="input-group-text">&#64;</span>
+                        <span class="input-group-text">@</span>
                         <input
                             id="username"
                             type="text"
@@ -105,7 +105,7 @@
                 </div>
 
                 <div class="mb-3">
-                    <label for="bio" class="form-label fw-medium">Bio</label>
+                    <label for="bio" class="form-label fw-medium small">Bio</label>
                     <textarea
                         id="bio"
                         name="bio"
@@ -121,7 +121,7 @@
                 </div>
 
                 <div class="mb-4">
-                    <label for="website" class="form-label fw-medium">Website</label>
+                    <label for="website" class="form-label fw-medium small">Website</label>
                     <input
                         id="website"
                         type="url"
@@ -135,7 +135,7 @@
                     @enderror
                 </div>
 
-                <div class="form-check form-switch p-3 bg-light rounded-3 mb-4 ps-5">
+                <div class="form-check form-switch p-3 bg-light rounded-3 border mb-4 ps-5">
                     <input
                         class="form-check-input"
                         type="checkbox"
@@ -154,7 +154,7 @@
                 </div>
 
                 <div class="d-flex justify-content-end gap-2">
-                    <a href="{{ route('profile.show', $user) }}" class="btn btn-outline-secondary">Cancel</a>
+                    <a href="{{ route('profile.show', $user) }}" class="btn btn-outline-light opacity-75">Cancel</a>
                     <button type="submit" class="btn btn-framely px-4">Save Changes</button>
                 </div>
             </form>

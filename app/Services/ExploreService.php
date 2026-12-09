@@ -56,14 +56,28 @@ class ExploreService
      */
     public function trendingHashtags(int $limit = 10): Collection
     {
-        return Cache::remember("explore:trending_hashtags:{$limit}", now()->addMinutes(5), function () use ($limit) {
-            return Hashtag::query()
+        $cacheKey = "explore:trending_hashtags:{$limit}";
+        $cached = Cache::get($cacheKey);
+
+        // Cache plain attribute arrays so strict unserialization (serializable_classes => false) never fails.
+        if (! is_array($cached)) {
+            $cached = Hashtag::query()
                 ->where('posts_count', '>', 0)
                 ->orderByDesc('posts_count')
                 ->orderBy('name')
                 ->limit($limit)
-                ->get();
-        });
+                ->get(['id', 'name', 'posts_count'])
+                ->map(fn (Hashtag $tag): array => [
+                    'id' => $tag->id,
+                    'name' => $tag->name,
+                    'posts_count' => $tag->posts_count,
+                ])
+                ->all();
+
+            Cache::put($cacheKey, $cached, now()->addMinutes(5));
+        }
+
+        return Hashtag::hydrate($cached);
     }
 
     /**

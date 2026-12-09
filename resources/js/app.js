@@ -2,6 +2,7 @@ import * as bootstrap from 'bootstrap';
 import './modules/feed';
 import './modules/interactions';
 import './modules/messages';
+import './modules/motion';
 import './modules/notifications';
 import './modules/search';
 import './modules/stories';
