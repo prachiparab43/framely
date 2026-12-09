@@ -10,12 +10,17 @@ use App\Models\Notification;
 use App\Models\Post;
 use App\Models\PostMedia;
 use App\Models\Profile;
+use App\Models\Report;
 use App\Models\SavedPost;
 use App\Models\Story;
 use App\Models\User;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification as MailNotification;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -272,5 +277,237 @@ class SecurityHardeningTest extends TestCase
         // Each static location that sets add_header must repeat nosniff and HSTS
         $this->assertSame(4, substr_count($conf, 'add_header X-Content-Type-Options "nosniff" always;'));
         $this->assertSame(4, substr_count($conf, 'add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;'));
+    }
+
+    public function test_corrupted_image_upload_fails_closed_without_raw_fallback(): void
+    {
+        Storage::fake('public');
+        Storage::fake('local');
+
+        $user = User::factory()->create();
+        Profile::factory()->create(['user_id' => $user->id]);
+
+        // Valid PNG signature + IHDR header (16x16) so getimagesize() passes, but missing IDAT so GD decoding fails
+        $corruptedPngBytes = "\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x10\x00\x00\x00\x10\x08\x02\x00\x00\x00\x90\x91\x68\x36";
+
+        $corruptedAvatar = UploadedFile::fake()->createWithContent('broken-avatar.png', $corruptedPngBytes);
+        $this->actingAs($user)
+            ->put(route('profile.update'), [
+                'name' => $user->name,
+                'username' => $user->username,
+                'avatar' => $corruptedAvatar,
+            ])
+            ->assertSessionHasErrors('avatar');
+
+        $corruptedPost = UploadedFile::fake()->createWithContent('broken-post.png', $corruptedPngBytes);
+        $this->actingAs($user)
+            ->post(route('posts.store'), [
+                'media' => [$corruptedPost],
+                'caption' => 'Should fail safely',
+            ])
+            ->assertSessionHasErrors('media.0');
+
+        $this->assertNull($user->fresh()->profile->avatar_path);
+        $this->assertSame(0, Post::count());
+        $this->assertSame([], Storage::disk('public')->allFiles());
+        $this->assertSame([], Storage::disk('local')->allFiles());
+    }
+
+    public function test_reports_prevent_private_id_enumeration_and_duplicate_spam(): void
+    {
+        $reporter = User::factory()->create(['username' => 'rep_user']);
+        Profile::factory()->create(['user_id' => $reporter->id]);
+
+        $privateOwner = User::factory()->create(['username' => 'priv_rep_target']);
+        Profile::factory()->privateAccount()->create(['user_id' => $privateOwner->id]);
+        $privatePost = Post::factory()->create(['user_id' => $privateOwner->id]);
+
+        $blockedOwner = User::factory()->create(['username' => 'blocked_rep_target']);
+        Profile::factory()->create(['user_id' => $blockedOwner->id]);
+        $blockedPost = Post::factory()->create(['user_id' => $blockedOwner->id]);
+        $blockedComment = Comment::factory()->create(['post_id' => $blockedPost->id, 'user_id' => $blockedOwner->id]);
+        Block::create(['blocker_id' => $blockedOwner->id, 'blocked_id' => $reporter->id]);
+
+        $publicOwner = User::factory()->create(['username' => 'pub_rep_target']);
+        Profile::factory()->create(['user_id' => $publicOwner->id]);
+        $archivedPost = Post::factory()->create(['user_id' => $publicOwner->id, 'is_archived' => true]);
+        $publicPost = Post::factory()->create(['user_id' => $publicOwner->id]);
+        $ownPost = Post::factory()->create(['user_id' => $reporter->id]);
+
+        // Nonexistent ID, private inaccessible post, archived post, blocked comment, and own post all yield identical generic rejection
+        foreach ([
+            ['reportable_type' => 'post', 'reportable_id' => 999999],
+            ['reportable_type' => 'post', 'reportable_id' => $privatePost->id],
+            ['reportable_type' => 'post', 'reportable_id' => $archivedPost->id],
+            ['reportable_type' => 'comment', 'reportable_id' => $blockedComment->id],
+            ['reportable_type' => 'post', 'reportable_id' => $ownPost->id],
+            ['reportable_type' => 'user', 'reportable_id' => $blockedOwner->id],
+            ['reportable_type' => 'user', 'reportable_id' => $reporter->id],
+        ] as $payload) {
+            $res = $this->actingAs($reporter)->post(route('reports.store'), [
+                ...$payload,
+                'reason' => 'spam',
+            ]);
+            $res->assertSessionHasErrors('reportable_id');
+            $this->assertSame(
+                'This item cannot be reported or is unavailable.',
+                session('errors')->first('reportable_id')
+            );
+        }
+
+        // Reporting a visible public post succeeds once
+        $this->actingAs($reporter)->post(route('reports.store'), [
+            'reportable_type' => 'post',
+            'reportable_id' => $publicPost->id,
+            'reason' => 'spam',
+        ])->assertSessionHas('status');
+
+        $this->assertSame(1, Report::count());
+
+        // Duplicate pending report is rejected
+        $this->actingAs($reporter)->post(route('reports.store'), [
+            'reportable_type' => 'post',
+            'reportable_id' => $publicPost->id,
+            'reason' => 'harassment',
+        ])->assertSessionHasErrors('reportable_id');
+
+        $this->assertSame(1, Report::count());
+    }
+
+    public function test_password_change_rotates_remember_token_and_invalidates_other_sessions(): void
+    {
+        $user = User::factory()->create([
+            'email' => 'rotate@example.test',
+            'password' => Hash::make('OldSecret123'),
+        ]);
+        Profile::factory()->create(['user_id' => $user->id]);
+
+        $this->post(route('login'), [
+            'login' => $user->email,
+            'password' => 'OldSecret123',
+            'remember' => '1',
+        ])->assertRedirect(route('home'));
+
+        $oldRememberToken = $user->fresh()->remember_token;
+        $this->assertNotNull($oldRememberToken);
+
+        // Capture old session HMAC password hash before changing password
+        $oldPasswordHashInSession = session('password_hash_web');
+        $this->assertNotEmpty($oldPasswordHashInSession);
+
+        if (config('session.driver') === 'database') {
+            DB::table(config('session.table', 'sessions'))->insert([
+                'id' => 'stale-other-device-session',
+                'user_id' => $user->id,
+                'ip_address' => '198.51.100.10',
+                'user_agent' => 'OtherDevice',
+                'payload' => base64_encode(serialize([])),
+                'last_activity' => time(),
+            ]);
+        }
+
+        $this->put(route('settings.password'), [
+            'current_password' => 'OldSecret123',
+            'password' => 'NewSecret123',
+            'password_confirmation' => 'NewSecret123',
+        ])->assertSessionHas('status');
+
+        $freshUser = $user->fresh();
+        $this->assertTrue(Hash::check('NewSecret123', $freshUser->password));
+        $this->assertNotSame($oldRememberToken, $freshUser->remember_token);
+
+        // Current session remains authenticated on subsequent requests
+        $this->get(route('settings.index'))->assertStatus(200);
+
+        if (config('session.driver') === 'database') {
+            $this->assertDatabaseMissing(config('session.table', 'sessions'), [
+                'id' => 'stale-other-device-session',
+            ]);
+        }
+
+        // Another device still holding old password_hash_web is logged out by AuthenticateSession
+        $this->withSession(['password_hash_web' => $oldPasswordHashInSession])
+            ->get(route('home'))
+            ->assertRedirect(route('login'));
+        $this->assertGuest();
+    }
+
+    public function test_unfollowed_users_cannot_start_direct_messages_with_private_accounts(): void
+    {
+        $privateUser = User::factory()->create(['username' => 'private_dm_target']);
+        Profile::factory()->privateAccount()->create(['user_id' => $privateUser->id]);
+
+        $publicUser = User::factory()->create(['username' => 'public_dm_target']);
+        Profile::factory()->create(['user_id' => $publicUser->id]);
+
+        $sender = User::factory()->create(['username' => 'dm_sender']);
+        Profile::factory()->create(['user_id' => $sender->id]);
+
+        // Messages modal does not expose unfollowed private account, but includes public account
+        $this->actingAs($sender)->get(route('messages.index'))
+            ->assertStatus(200)
+            ->assertDontSee('@'.$privateUser->username)
+            ->assertSee('@'.$publicUser->username);
+
+        // Direct attempt to start DM with unfollowed private account returns 403
+        $this->actingAs($sender)
+            ->post(route('messages.start', $privateUser))
+            ->assertStatus(403);
+
+        // Once sender follows private account, DM initiation succeeds
+        Follow::create(['follower_id' => $sender->id, 'following_id' => $privateUser->id]);
+
+        $this->actingAs($sender)->get(route('messages.index'))
+            ->assertStatus(200)
+            ->assertSee('@'.$privateUser->username);
+
+        $this->actingAs($sender)
+            ->post(route('messages.start', $privateUser))
+            ->assertRedirect();
+    }
+
+    public function test_login_route_enforces_per_ip_spray_rate_limit(): void
+    {
+        $sprayIp = '203.0.113.50';
+
+        for ($i = 0; $i < 30; $i++) {
+            $this->withServerVariables(['REMOTE_ADDR' => $sprayIp])
+                ->post(route('login'), [
+                    'login' => "spray_user_{$i}@example.test",
+                    'password' => 'WrongPassword123',
+                ])
+                ->assertStatus(302)
+                ->assertSessionHasErrors('login');
+        }
+
+        // 31st attempt from same IP across distinct accounts is throttled with 429
+        $this->withServerVariables(['REMOTE_ADDR' => $sprayIp])
+            ->post(route('login'), [
+                'login' => 'spray_user_final@example.test',
+                'password' => 'WrongPassword123',
+            ])
+            ->assertStatus(429);
+    }
+
+    public function test_forgot_password_returns_identical_non_enumerating_response(): void
+    {
+        MailNotification::fake();
+
+        $user = User::factory()->create(['email' => 'known-user@example.test']);
+
+        $knownRes = $this->post(route('password.email'), [
+            'email' => $user->email,
+        ]);
+        $knownRes->assertRedirect()->assertSessionHas('status')->assertSessionHasNoErrors();
+        $knownStatus = session('status');
+
+        $unknownRes = $this->post(route('password.email'), [
+            'email' => 'nonexistent-user@example.test',
+        ]);
+        $unknownRes->assertRedirect()->assertSessionHas('status')->assertSessionHasNoErrors();
+        $unknownStatus = session('status');
+
+        $this->assertSame($knownStatus, $unknownStatus);
+        MailNotification::assertSentTo($user, ResetPassword::class);
     }
 }

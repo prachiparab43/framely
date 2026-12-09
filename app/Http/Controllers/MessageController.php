@@ -43,10 +43,19 @@ class MessageController extends Controller
         }
 
         $blockedIds = $this->feedService->allBlockedIdsFor($user);
+        $followingIds = $user->following()->pluck('users.id')->all();
+        $followerIds = $user->followers()->pluck('users.id')->all();
+        $allowedPrivateIds = array_values(array_unique(array_merge($followingIds, $followerIds)));
+
         $messageableUsers = User::query()
             ->where('id', '!=', $user->id)
             ->whereNotNull('email_verified_at')
             ->when($blockedIds !== [], fn ($q) => $q->whereNotIn('id', $blockedIds))
+            ->where(function ($query) use ($allowedPrivateIds) {
+                $query->whereDoesntHave('profile')
+                    ->orWhereHas('profile', fn ($q) => $q->where('is_private', false))
+                    ->orWhereIn('id', $allowedPrivateIds);
+            })
             ->orderBy('username')
             ->limit(30)
             ->get();

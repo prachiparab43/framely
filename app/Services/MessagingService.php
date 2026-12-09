@@ -60,6 +60,14 @@ class MessagingService
         }
 
         $directKey = Conversation::directKeyFor($actor->id, $target->id);
+        $target->loadMissing('profile');
+
+        if ($target->profile?->is_private && ! $actor->isFollowing($target) && ! $target->isFollowing($actor)) {
+            $existing = Conversation::where('direct_key', $directKey)->exists();
+            if (! $existing) {
+                throw new AuthorizationException('You cannot start a direct conversation with a private account you do not follow.');
+            }
+        }
 
         return DB::transaction(function () use ($actor, $target, $directKey): Conversation {
             $conversation = Conversation::firstOrCreate(

@@ -75,9 +75,44 @@ class SafetyService
             default => throw ValidationException::withMessages(['reportable_type' => 'Invalid report target.']),
         };
 
-        $target = $modelClass::find($id);
-        if (! $target) {
-            throw ValidationException::withMessages(['reportable_id' => 'The reported item could not be found.']);
+        $target = match ($typeKey) {
+            'user' => User::with('profile')->find($id),
+            'post' => Post::with('user.profile')->find($id),
+            'comment' => Comment::with('post.user.profile')->find($id),
+        };
+
+        $isAccessible = match ($typeKey) {
+            'user' => $target instanceof User
+                && $target->id !== $reporter->id
+                && ! $reporter->hasBlocked($target)
+                && ! $reporter->isBlockedBy($target),
+            'post' => $target instanceof Post
+                && $target->user_id !== $reporter->id
+                && $reporter->can('view', $target),
+            'comment' => $target instanceof Comment
+                && $target->user_id !== $reporter->id
+                && $target->post !== null
+                && $reporter->can('view', $target->post),
+        };
+
+        // Return the same generic error for missing, self, blocked, or unauthorized targets to prevent ID enumeration.
+        if (! $isAccessible) {
+            throw ValidationException::withMessages([
+                'reportable_id' => 'This item cannot be reported or is unavailable.',
+            ]);
+        }
+
+        $alreadyPending = Report::query()
+            ->where('reporter_id', $reporter->id)
+            ->where('reportable_type', $modelClass)
+            ->where('reportable_id', $target->id)
+            ->where('status', 'pending')
+            ->exists();
+
+        if ($alreadyPending) {
+            throw ValidationException::withMessages([
+                'reportable_id' => 'You have already submitted a pending report for this item.',
+            ]);
         }
 
         return Report::create([

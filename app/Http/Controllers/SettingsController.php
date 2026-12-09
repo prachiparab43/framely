@@ -9,6 +9,7 @@ use App\Services\SafetyService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -40,9 +41,24 @@ class SettingsController extends Controller
 
     public function updatePassword(UpdatePasswordRequest $request): RedirectResponse
     {
-        $request->user()->update([
-            'password' => Hash::make($request->validated('password')),
-        ]);
+        $user = $request->user();
+        $newPassword = $request->validated('password');
+
+        $user->forceFill([
+            'password' => Hash::make($newPassword),
+            'remember_token' => Str::random(60),
+        ])->save();
+
+        // Regenerate current session ID (AuthenticateSession updates its password hash on exit)
+        // and purge any other stored sessions in the database driver.
+        $request->session()->regenerate();
+
+        if (config('session.driver') === 'database') {
+            DB::table(config('session.table', 'sessions'))
+                ->where('user_id', $user->id)
+                ->where('id', '!=', $request->session()->getId())
+                ->delete();
+        }
 
         return back()->with('status', 'Password updated successfully.');
     }

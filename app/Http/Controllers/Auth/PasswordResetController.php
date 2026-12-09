@@ -23,12 +23,12 @@ class PasswordResetController extends Controller
 
     public function store(ForgotPasswordRequest $request): RedirectResponse
     {
-        $status = Password::sendResetLink($request->only('email'));
+        Password::sendResetLink($request->only('email'));
 
-        return $status === Password::RESET_LINK_SENT
-            ? back()->with('status', __($status))
-            : back()->withInput($request->only('email'))
-                ->withErrors(['email' => __($status)]);
+        return back()->with(
+            'status',
+            'If an account exists for that email address, we have sent a password reset link.'
+        );
     }
 
     public function edit(Request $request, string $token): View

@@ -34,56 +34,51 @@ class MediaService
         $relativePath = 'avatars/'.Str::uuid().'.jpg';
         $disk = Storage::disk('public');
 
-        $rawBytes = @file_get_contents($realPath);
-        $source = ($rawBytes !== false && function_exists('imagecreatefromstring'))
-            ? @imagecreatefromstring($rawBytes)
-            : false;
+        $source = $this->decodeGdImage(
+            $realPath,
+            'avatar',
+            'The uploaded avatar could not be decoded safely. Please upload a valid JPG, PNG, or WebP image.'
+        );
 
-        if ($source !== false) {
-            $srcWidth = imagesx($source);
-            $srcHeight = imagesy($source);
-            $cropSize = min($srcWidth, $srcHeight);
-            $srcX = (int) floor(($srcWidth - $cropSize) / 2);
-            $srcY = (int) floor(($srcHeight - $cropSize) / 2);
+        $srcWidth = imagesx($source);
+        $srcHeight = imagesy($source);
+        $cropSize = min($srcWidth, $srcHeight);
+        $srcX = (int) floor(($srcWidth - $cropSize) / 2);
+        $srcY = (int) floor(($srcHeight - $cropSize) / 2);
 
-            $targetSize = 400;
-            $canvas = imagecreatetruecolor($targetSize, $targetSize);
-            $white = imagecolorallocate($canvas, 255, 255, 255);
-            imagefill($canvas, 0, 0, $white);
-            imageinterlace($canvas, true);
+        $targetSize = 400;
+        $canvas = imagecreatetruecolor($targetSize, $targetSize);
+        $white = imagecolorallocate($canvas, 255, 255, 255);
+        imagefill($canvas, 0, 0, $white);
+        imageinterlace($canvas, true);
 
-            imagecopyresampled(
-                $canvas,
-                $source,
-                0,
-                0,
-                $srcX,
-                $srcY,
-                $targetSize,
-                $targetSize,
-                $cropSize,
-                $cropSize
-            );
+        imagecopyresampled(
+            $canvas,
+            $source,
+            0,
+            0,
+            $srcX,
+            $srcY,
+            $targetSize,
+            $targetSize,
+            $cropSize,
+            $cropSize
+        );
 
-            ob_start();
-            imagejpeg($canvas, null, 85);
-            $encoded = ob_get_clean();
+        ob_start();
+        imagejpeg($canvas, null, 85);
+        $encoded = ob_get_clean();
 
-            imagedestroy($source);
-            imagedestroy($canvas);
+        imagedestroy($source);
+        imagedestroy($canvas);
 
-            if ($encoded === false) {
-                throw ValidationException::withMessages([
-                    'avatar' => 'Unable to process the uploaded avatar image.',
-                ]);
-            }
-
-            $disk->put($relativePath, $encoded);
-        } else {
-            $extension = $file->guessExtension() ?: 'jpg';
-            $relativePath = 'avatars/'.Str::uuid().'.'.$extension;
-            $disk->putFileAs('avatars', $file, basename($relativePath));
+        if ($encoded === false) {
+            throw ValidationException::withMessages([
+                'avatar' => 'Unable to process the uploaded avatar image.',
+            ]);
         }
+
+        $disk->put($relativePath, $encoded);
 
         $this->deletePublicFile($previousPath);
 
@@ -248,54 +243,46 @@ class MediaService
 
         $disk = Storage::disk('local');
         $relativePath = $imageDir.'/'.Str::uuid().'.jpg';
-        $width = (int) $imageInfo[0];
-        $height = (int) $imageInfo[1];
-        $fileSize = (int) $file->getSize();
 
-        $rawBytes = @file_get_contents($realPath);
-        $source = ($rawBytes !== false && function_exists('imagecreatefromstring'))
-            ? @imagecreatefromstring($rawBytes)
-            : false;
+        $source = $this->decodeGdImage(
+            $realPath,
+            $errorKey,
+            'The uploaded image could not be decoded safely. Please upload a valid JPG, PNG, or WebP file.'
+        );
 
-        if ($source !== false) {
-            $srcW = imagesx($source);
-            $srcH = imagesy($source);
+        $srcW = imagesx($source);
+        $srcH = imagesy($source);
 
-            if ($srcW > $maxDim || $srcH > $maxDim) {
-                $scale = min($maxDim / $srcW, $maxDim / $srcH);
-                $width = max(1, (int) round($srcW * $scale));
-                $height = max(1, (int) round($srcH * $scale));
-            } else {
-                $width = $srcW;
-                $height = $srcH;
-            }
-
-            $canvas = imagecreatetruecolor($width, $height);
-            $white = imagecolorallocate($canvas, 255, 255, 255);
-            imagefill($canvas, 0, 0, $white);
-            imageinterlace($canvas, true);
-            imagecopyresampled($canvas, $source, 0, 0, 0, 0, $width, $height, $srcW, $srcH);
-
-            ob_start();
-            imagejpeg($canvas, null, 85);
-            $encoded = ob_get_clean();
-
-            imagedestroy($source);
-            imagedestroy($canvas);
-
-            if ($encoded === false) {
-                throw ValidationException::withMessages([
-                    $errorKey => 'Unable to process uploaded image.',
-                ]);
-            }
-
-            $disk->put($relativePath, $encoded);
-            $fileSize = strlen($encoded);
+        if ($srcW > $maxDim || $srcH > $maxDim) {
+            $scale = min($maxDim / $srcW, $maxDim / $srcH);
+            $width = max(1, (int) round($srcW * $scale));
+            $height = max(1, (int) round($srcH * $scale));
         } else {
-            $ext = $file->guessExtension() ?: 'jpg';
-            $relativePath = $imageDir.'/'.Str::uuid().'.'.$ext;
-            $disk->putFileAs($imageDir, $file, basename($relativePath));
+            $width = $srcW;
+            $height = $srcH;
         }
+
+        $canvas = imagecreatetruecolor($width, $height);
+        $white = imagecolorallocate($canvas, 255, 255, 255);
+        imagefill($canvas, 0, 0, $white);
+        imageinterlace($canvas, true);
+        imagecopyresampled($canvas, $source, 0, 0, 0, 0, $width, $height, $srcW, $srcH);
+
+        ob_start();
+        imagejpeg($canvas, null, 85);
+        $encoded = ob_get_clean();
+
+        imagedestroy($source);
+        imagedestroy($canvas);
+
+        if ($encoded === false) {
+            throw ValidationException::withMessages([
+                $errorKey => 'Unable to process uploaded image.',
+            ]);
+        }
+
+        $disk->put($relativePath, $encoded);
+        $fileSize = strlen($encoded);
 
         return [
             'media_type' => 'image',
@@ -305,5 +292,26 @@ class MediaService
             'width' => $width,
             'height' => $height,
         ];
+    }
+
+    /**
+     * Strictly decode raw uploaded image bytes via GD, failing closed if decoding fails.
+     *
+     * @return \GdImage
+     */
+    private function decodeGdImage(string|false $realPath, string $errorKey, string $errorMessage)
+    {
+        $rawBytes = $realPath ? @file_get_contents($realPath) : false;
+        $source = ($rawBytes !== false && function_exists('imagecreatefromstring'))
+            ? @imagecreatefromstring($rawBytes)
+            : false;
+
+        if ($source === false) {
+            throw ValidationException::withMessages([
+                $errorKey => $errorMessage,
+            ]);
+        }
+
+        return $source;
     }
 }
