@@ -92,23 +92,20 @@ class SafetyService
 
     public function deleteAccount(User $user, MediaService $mediaService): void
     {
-        $pathsToDelete = [];
-
-        if ($user->profile?->avatar_path) {
-            $pathsToDelete[] = $user->profile->avatar_path;
-        }
+        $publicAvatarPath = $user->profile?->avatar_path;
+        $privatePathsToDelete = [];
 
         foreach ($user->posts()->with('media')->get() as $post) {
             foreach ($post->media as $media) {
-                $pathsToDelete[] = $media->file_path;
+                $privatePathsToDelete[] = $media->file_path;
                 if ($media->thumbnail_path) {
-                    $pathsToDelete[] = $media->thumbnail_path;
+                    $privatePathsToDelete[] = $media->thumbnail_path;
                 }
             }
         }
 
         foreach ($user->stories as $story) {
-            $pathsToDelete[] = $story->media_path;
+            $privatePathsToDelete[] = $story->media_path;
         }
 
         DB::transaction(function () use ($user): void {
@@ -133,8 +130,10 @@ class SafetyService
             $user->delete();
         });
 
-        foreach ($pathsToDelete as $path) {
-            $mediaService->deletePublicFile($path);
+        $mediaService->deletePublicFile($publicAvatarPath);
+
+        foreach ($privatePathsToDelete as $path) {
+            $mediaService->deletePrivateFile($path);
         }
     }
 }

@@ -15,6 +15,8 @@ return [
 
     'default' => env('FILESYSTEM_DISK', 'local'),
 
+    'x_accel_redirect' => (bool) env('MEDIA_X_ACCEL_REDIRECT', false),
+
     /*
     |--------------------------------------------------------------------------
     | Filesystem Disks

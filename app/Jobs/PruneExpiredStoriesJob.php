@@ -19,7 +19,7 @@ class PruneExpiredStoriesJob implements ShouldQueue
                 foreach ($stories as $story) {
                     $path = $story->media_path;
                     $story->delete();
-                    $mediaService->deletePublicFile($path);
+                    $mediaService->deletePrivateFile($path);
                 }
             });
     }

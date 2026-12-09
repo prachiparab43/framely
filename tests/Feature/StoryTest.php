@@ -18,7 +18,7 @@ class StoryTest extends TestCase
 
     public function test_verified_user_can_upload_image_story_with_24h_expiry(): void
     {
-        Storage::fake('public');
+        Storage::fake('local');
 
         $user = User::factory()->create(['username' => 'story_creator']);
         Profile::factory()->create(['user_id' => $user->id]);
@@ -35,7 +35,7 @@ class StoryTest extends TestCase
         $story = Story::firstOrFail();
         $this->assertSame('image', $story->media_type);
         $this->assertTrue($story->expires_at->greaterThan(now()->addHours(23)));
-        Storage::disk('public')->assertExists($story->media_path);
+        Storage::disk('local')->assertExists($story->media_path);
 
         $this->actingAs($user)
             ->get(route('home'))
@@ -45,7 +45,7 @@ class StoryTest extends TestCase
 
     public function test_video_story_upload_and_spoofed_media_rejection(): void
     {
-        Storage::fake('public');
+        Storage::fake('local');
 
         $user = User::factory()->create();
         Profile::factory()->create(['user_id' => $user->id]);
@@ -59,7 +59,7 @@ class StoryTest extends TestCase
 
         $story = Story::firstOrFail();
         $this->assertSame('video', $story->media_type);
-        Storage::disk('public')->assertExists($story->media_path);
+        Storage::disk('local')->assertExists($story->media_path);
 
         $spoofed = UploadedFile::fake()->createWithContent('bad.jpg', '<?php phpinfo(); ?>');
         $this->actingAs($user)
@@ -120,7 +120,7 @@ class StoryTest extends TestCase
 
     public function test_story_privacy_blocks_and_owner_delete(): void
     {
-        Storage::fake('public');
+        Storage::fake('local');
 
         $privateOwner = User::factory()->create(['username' => 'priv_story']);
         Profile::factory()->privateAccount()->create(['user_id' => $privateOwner->id]);
@@ -149,6 +149,6 @@ class StoryTest extends TestCase
         $path = $story->media_path;
         $this->actingAs($privateOwner)->delete(route('stories.destroy', $story))->assertRedirect(route('home'));
         $this->assertDatabaseMissing('stories', ['id' => $story->id]);
-        Storage::disk('public')->assertMissing($path);
+        Storage::disk('local')->assertMissing($path);
     }
 }

@@ -40,4 +40,23 @@ class PostMedia extends Model
     {
         return $this->belongsTo(Post::class);
     }
+
+    /**
+     * Return the authorized URL for serving this media item (or public URL for seeded demo assets).
+     */
+    public function mediaUrl(?string $variant = null): string
+    {
+        $path = ($variant === 'thumb' && $this->thumbnail_path) ? $this->thumbnail_path : $this->file_path;
+
+        if ($path && str_starts_with($path, 'seed/')) {
+            return asset('storage/'.$path);
+        }
+
+        $params = ['postMedia' => $this->id];
+        if ($variant === 'thumb' && $this->thumbnail_path) {
+            $params['variant'] = 'thumb';
+        }
+
+        return route('media.post', $params);
+    }
 }

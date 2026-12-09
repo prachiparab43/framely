@@ -151,13 +151,14 @@ class MessagingAndSettingsTest extends TestCase
     public function test_delete_account_requires_password_and_removes_user_and_media(): void
     {
         Storage::fake('public');
+        Storage::fake('local');
 
         $user = User::factory()->create(['password' => Hash::make('DeleteMe123')]);
         Storage::disk('public')->put('avatars/test-del.jpg', 'img');
         Profile::factory()->create(['user_id' => $user->id, 'avatar_path' => 'avatars/test-del.jpg']);
 
         $post = Post::factory()->create(['user_id' => $user->id]);
-        Storage::disk('public')->put('posts/images/test-post-del.jpg', 'img');
+        Storage::disk('local')->put('posts/images/test-post-del.jpg', 'img');
         PostMedia::factory()->create(['post_id' => $post->id, 'file_path' => 'posts/images/test-post-del.jpg']);
 
         // Wrong password rejected
@@ -175,6 +176,6 @@ class MessagingAndSettingsTest extends TestCase
         $this->assertDatabaseMissing('users', ['id' => $user->id]);
         $this->assertDatabaseMissing('posts', ['id' => $post->id]);
         Storage::disk('public')->assertMissing('avatars/test-del.jpg');
-        Storage::disk('public')->assertMissing('posts/images/test-post-del.jpg');
+        Storage::disk('local')->assertMissing('posts/images/test-post-del.jpg');
     }
 }

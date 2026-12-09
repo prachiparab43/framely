@@ -92,7 +92,7 @@ class PerformanceTest extends TestCase
 
     public function test_post_thumbnail_job_generates_480px_thumbnail_and_prune_stories_job_cleans_expired(): void
     {
-        Storage::fake('public');
+        Storage::fake('local');
 
         $user = User::factory()->create();
         Profile::factory()->create(['user_id' => $user->id]);
@@ -105,17 +105,17 @@ class PerformanceTest extends TestCase
 
         $media = PostMedia::firstOrFail();
         $this->assertNotNull($media->thumbnail_path);
-        Storage::disk('public')->assertExists($media->thumbnail_path);
+        Storage::disk('local')->assertExists($media->thumbnail_path);
 
         if (function_exists('getimagesizefromstring')) {
-            $dims = getimagesizefromstring(Storage::disk('public')->get($media->thumbnail_path));
+            $dims = getimagesizefromstring(Storage::disk('local')->get($media->thumbnail_path));
             $this->assertSame(480, $dims[0]);
             $this->assertSame(480, $dims[1]);
         }
 
         // PruneExpiredStoriesJob removes expired stories + files while preserving active ones
-        Storage::disk('public')->put('stories/images/expired.jpg', 'old');
-        Storage::disk('public')->put('stories/images/active.jpg', 'new');
+        Storage::disk('local')->put('stories/images/expired.jpg', 'old');
+        Storage::disk('local')->put('stories/images/active.jpg', 'new');
 
         $expired = Story::factory()->expired()->create([
             'user_id' => $user->id,
@@ -130,7 +130,7 @@ class PerformanceTest extends TestCase
 
         $this->assertDatabaseMissing('stories', ['id' => $expired->id]);
         $this->assertDatabaseHas('stories', ['id' => $active->id]);
-        Storage::disk('public')->assertMissing('stories/images/expired.jpg');
-        Storage::disk('public')->assertExists('stories/images/active.jpg');
+        Storage::disk('local')->assertMissing('stories/images/expired.jpg');
+        Storage::disk('local')->assertExists('stories/images/active.jpg');
     }
 }

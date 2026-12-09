@@ -54,4 +54,16 @@ class Story extends Model
     {
         return $query->where('expires_at', '>', now());
     }
+
+    /**
+     * Return the authorized URL for serving this story media (or public URL for seeded demo assets).
+     */
+    public function mediaUrl(): string
+    {
+        if ($this->media_path && str_starts_with($this->media_path, 'seed/')) {
+            return asset('storage/'.$this->media_path);
+        }
+
+        return route('media.story', $this);
+    }
 }

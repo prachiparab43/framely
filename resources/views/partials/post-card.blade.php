@@ -82,11 +82,11 @@
                     <div class="carousel-item {{ $idx === 0 ? 'active' : '' }}">
                         @if($item->media_type === 'video')
                             <video class="d-block w-100" style="max-height: 540px; object-fit: contain;" controls preload="metadata">
-                                <source src="{{ asset('storage/' . $item->file_path) }}" type="{{ $item->mime_type }}">
+                                <source src="{{ $item->mediaUrl() }}" type="{{ $item->mime_type }}">
                             </video>
                         @else
                             <img
-                                src="{{ asset('storage/' . $item->file_path) }}"
+                                src="{{ $item->mediaUrl() }}"
                                 alt="Post media {{ $idx + 1 }}"
                                 class="d-block w-100"
                                 style="max-height: 540px; object-fit: contain;"
@@ -111,12 +111,12 @@
         <div class="bg-black bg-opacity-75 text-center">
             @if($item->media_type === 'video')
                 <video class="w-100" style="max-height: 560px; object-fit: contain;" controls preload="metadata">
-                    <source src="{{ asset('storage/' . $item->file_path) }}" type="{{ $item->mime_type }}">
+                    <source src="{{ $item->mediaUrl() }}" type="{{ $item->mime_type }}">
                 </video>
             @else
                 <a href="{{ route('posts.show', $post) }}">
                     <img
-                        src="{{ asset('storage/' . $item->file_path) }}"
+                        src="{{ $item->mediaUrl() }}"
                         alt="Post by {{ $post->user->username }}"
                         class="w-100"
                         style="max-height: 560px; object-fit: contain;"

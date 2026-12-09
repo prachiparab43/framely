@@ -169,7 +169,7 @@
                     @endif
                     @if($firstMedia && $firstMedia->media_type === 'image')
                         <img
-                            src="{{ asset('storage/' . ($firstMedia->thumbnail_path ?? $firstMedia->file_path)) }}"
+                            src="{{ $firstMedia->mediaUrl('thumb') }}"
                             alt="Post by {{ $profileUser->username }}"
                             class="w-100 h-100 object-fit-cover"
                             loading="lazy"

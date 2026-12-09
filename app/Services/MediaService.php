@@ -111,16 +111,25 @@ class MediaService
     }
 
     /**
-     * Generate a 480px square-cropped progressive JPEG thumbnail for an existing public image.
+     * Generate a 480px square-cropped progressive JPEG thumbnail for an existing post image.
      */
     public function createThumbnail(string $sourceRelativePath, int $size = 480): ?string
     {
-        $disk = Storage::disk('public');
-        if (! $disk->exists($sourceRelativePath) || ! function_exists('imagecreatefromstring')) {
+        $localDisk = Storage::disk('local');
+        $publicDisk = Storage::disk('public');
+
+        if ($localDisk->exists($sourceRelativePath)) {
+            $rawBytes = $localDisk->get($sourceRelativePath);
+        } elseif ($publicDisk->exists($sourceRelativePath)) {
+            $rawBytes = $publicDisk->get($sourceRelativePath);
+        } else {
             return null;
         }
 
-        $rawBytes = $disk->get($sourceRelativePath);
+        if (! function_exists('imagecreatefromstring')) {
+            return null;
+        }
+
         $source = @imagecreatefromstring($rawBytes);
         if ($source === false) {
             return null;
@@ -151,7 +160,7 @@ class MediaService
         }
 
         $thumbPath = 'posts/thumbs/'.Str::uuid().'.jpg';
-        $disk->put($thumbPath, $encoded);
+        $localDisk->put($thumbPath, $encoded);
 
         return $thumbPath;
     }
@@ -169,6 +178,23 @@ class MediaService
         if ($disk->exists($relativePath)) {
             $disk->delete($relativePath);
         }
+    }
+
+    /**
+     * Safely delete a private post or story file (and any legacy public copy, preserving seeded demo assets).
+     */
+    public function deletePrivateFile(?string $relativePath): void
+    {
+        if (! $relativePath || str_starts_with($relativePath, 'seed/')) {
+            return;
+        }
+
+        $localDisk = Storage::disk('local');
+        if ($localDisk->exists($relativePath)) {
+            $localDisk->delete($relativePath);
+        }
+
+        $this->deletePublicFile($relativePath);
     }
 
     /**
@@ -195,7 +221,7 @@ class MediaService
 
             $ext = self::ALLOWED_VIDEO_MIMES[$detectedMime];
             $filename = Str::uuid().'.'.$ext;
-            Storage::disk('public')->putFileAs($videoDir, $file, $filename);
+            Storage::disk('local')->putFileAs($videoDir, $file, $filename);
 
             return [
                 'media_type' => 'video',
@@ -220,7 +246,7 @@ class MediaService
             ]);
         }
 
-        $disk = Storage::disk('public');
+        $disk = Storage::disk('local');
         $relativePath = $imageDir.'/'.Str::uuid().'.jpg';
         $width = (int) $imageInfo[0];
         $height = (int) $imageInfo[1];

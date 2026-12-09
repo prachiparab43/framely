@@ -76,11 +76,11 @@
                     >
                         @if($story->media_type === 'video')
                             <video class="w-100 js-story-video" style="max-height: 480px; object-fit: contain;" playsinline controls>
-                                <source src="{{ asset('storage/' . $story->media_path) }}" type="{{ $story->mime_type }}">
+                                <source src="{{ $story->mediaUrl() }}" type="{{ $story->mime_type }}">
                             </video>
                         @else
                             <img
-                                src="{{ asset('storage/' . $story->media_path) }}"
+                                src="{{ $story->mediaUrl() }}"
                                 alt="Story by {{ $author->username }}"
                                 class="w-100"
                                 style="max-height: 480px; object-fit: contain;"

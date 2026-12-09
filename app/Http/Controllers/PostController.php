@@ -72,7 +72,7 @@ class PostController extends Controller
             });
         } catch (Throwable $e) {
             foreach ($storedFiles as $mediaData) {
-                $this->mediaService->deletePublicFile($mediaData['file_path']);
+                $this->mediaService->deletePrivateFile($mediaData['file_path']);
             }
             throw $e;
         }
@@ -154,8 +154,8 @@ class PostController extends Controller
         });
 
         foreach ($mediaFiles as $media) {
-            $this->mediaService->deletePublicFile($media->file_path);
-            $this->mediaService->deletePublicFile($media->thumbnail_path);
+            $this->mediaService->deletePrivateFile($media->file_path);
+            $this->mediaService->deletePrivateFile($media->thumbnail_path);
         }
 
         return redirect()

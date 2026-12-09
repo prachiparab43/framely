@@ -10,6 +10,7 @@ use App\Http\Controllers\ExploreController;
 use App\Http\Controllers\FollowController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LikeController;
+use App\Http\Controllers\MediaController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PostController;
@@ -94,6 +95,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/stories/{user:username}', [StoryController::class, 'show'])->name('stories.show');
     Route::post('/stories/{story}/view', [StoryController::class, 'recordView'])->name('stories.view');
     Route::delete('/stories/{story}', [StoryController::class, 'destroy'])->name('stories.destroy');
+
+    Route::get('/media/posts/{postMedia}', [MediaController::class, 'postMedia'])->name('media.post');
+    Route::get('/media/stories/{story}', [MediaController::class, 'storyMedia'])->name('media.story');
 
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::post('/notifications/{notification}/read', [NotificationController::class, 'markRead'])->name('notifications.read');

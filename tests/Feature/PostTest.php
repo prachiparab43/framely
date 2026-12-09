@@ -19,7 +19,7 @@ class PostTest extends TestCase
 
     public function test_verified_user_can_create_multi_image_post_with_hashtags(): void
     {
-        Storage::fake('public');
+        Storage::fake('local');
 
         $user = User::factory()->create(['username' => 'creator_one']);
         Profile::factory()->create(['user_id' => $user->id]);
@@ -39,8 +39,8 @@ class PostTest extends TestCase
 
         $this->assertCount(2, $post->media);
         $this->assertSame([0, 1], $post->media->pluck('sort_order')->all());
-        Storage::disk('public')->assertExists($post->media[0]->file_path);
-        Storage::disk('public')->assertExists($post->media[1]->file_path);
+        Storage::disk('local')->assertExists($post->media[0]->file_path);
+        Storage::disk('local')->assertExists($post->media[1]->file_path);
 
         // First image downscaled to max 1440px
         $this->assertSame(1440, $post->media[0]->width);
@@ -54,7 +54,7 @@ class PostTest extends TestCase
 
     public function test_user_can_upload_valid_mp4_video_and_spoofed_media_is_rejected(): void
     {
-        Storage::fake('public');
+        Storage::fake('local');
 
         $user = User::factory()->create();
         Profile::factory()->create(['user_id' => $user->id]);
@@ -72,7 +72,7 @@ class PostTest extends TestCase
 
         $post = Post::first();
         $this->assertSame('video', $post->media->first()->media_type);
-        Storage::disk('public')->assertExists($post->media->first()->file_path);
+        Storage::disk('local')->assertExists($post->media->first()->file_path);
 
         // Spoofed PHP disguised as jpg must be rejected
         $spoofed = UploadedFile::fake()->createWithContent('evil.jpg', '<?php system("id"); ?>');
@@ -86,7 +86,7 @@ class PostTest extends TestCase
 
     public function test_owner_can_edit_and_delete_post_and_cleanup_files_and_counts(): void
     {
-        Storage::fake('public');
+        Storage::fake('local');
 
         $user = User::factory()->create();
         Profile::factory()->create(['user_id' => $user->id]);
@@ -121,7 +121,7 @@ class PostTest extends TestCase
             ->assertRedirect(route('profile.show', $user));
 
         $this->assertDatabaseMissing('posts', ['id' => $post->id]);
-        Storage::disk('public')->assertMissing($filePath);
+        Storage::disk('local')->assertMissing($filePath);
         $this->assertSame(0, $user->fresh()->profile->posts_count);
         $this->assertSame(0, Hashtag::where('name', 'alpha')->value('posts_count'));
     }

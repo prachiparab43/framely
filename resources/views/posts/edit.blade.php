@@ -17,7 +17,7 @@
                         <div class="col-3 col-md-2">
                             <div class="ratio ratio-1x1 bg-dark rounded overflow-hidden border">
                                 @if($media->media_type === 'image')
-                                    <img src="{{ asset('storage/' . $media->file_path) }}" class="w-100 h-100 object-fit-cover" alt="Post media">
+                                    <img src="{{ $media->mediaUrl('thumb') }}" class="w-100 h-100 object-fit-cover" alt="Post media">
                                 @else
                                     <div class="d-flex align-items-center justify-content-center text-white">
                                         <i class="bi bi-play-circle"></i>

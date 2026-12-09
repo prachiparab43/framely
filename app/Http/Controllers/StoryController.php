@@ -81,7 +81,7 @@ class StoryController extends Controller
 
         $path = $story->media_path;
         $story->delete();
-        $this->mediaService->deletePublicFile($path);
+        $this->mediaService->deletePrivateFile($path);
 
         return redirect()
             ->route('home')
